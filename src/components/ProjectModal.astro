@@ -1,0 +1,75 @@
+---
+import type { Project } from '../data/portfolio';
+import Modal from './Modal.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<Modal id={`modal-${project.id}`} title={project.title} lead={project.summary}>
+  {project.visual === 'scorecard' && project.scorecard && (
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Domain</div>
+        <div class="stat-value">{project.scorecard.domain}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Grade</div>
+        <div class="stat-value stat-value--lg stat-value--accent">
+          {project.scorecard.grade}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Score</div>
+        <div class="stat-value stat-value--lg">{project.scorecard.score}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CSP</div>
+        <div class="stat-value stat-value--lg">{project.scorecard.csp}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tests</div>
+        <div class="stat-value stat-value--lg">{project.scorecard.tests}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Free Tools</div>
+        <div class="stat-value stat-value--lg">{project.scorecard.tools}</div>
+      </div>
+    </div>
+  )}
+
+  {project.visual === 'cli' && project.cli && (
+    <div class="terminal terminal--tall">
+      <div class="terminal-command">{project.cli.command}</div>
+      <div class="terminal-result">{project.cli.result}</div>
+      <div class="terminal-detail">{project.cli.detail}</div>
+      {project.cli.findings.map((finding) => (
+        <div class="terminal-finding">{finding}</div>
+      ))}
+    </div>
+  )}
+
+  {project.badges && (
+    <div class="badge-row">
+      {project.badges.map((badge, index) => (
+        <span class={index === 0 ? 'stat-badge' : 'tech-tag'}>{badge}</span>
+      ))}
+    </div>
+  )}
+
+  <div class="modal-actions">
+    {project.links.map((link, index) => (
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={index === 0 ? 'btn-primary' : 'btn-secondary'}
+      >
+        {link.modalLabel}
+      </a>
+    ))}
+  </div>
+</Modal>

@@ -1,0 +1,25 @@
+---
+import { stackGroups } from '../data/portfolio';
+import SectionHeader from './SectionHeader.astro';
+---
+
+<section aria-labelledby="stack-heading" class="section">
+  <SectionHeader
+    id="stack-heading"
+    title="Verified Stack"
+    description="Tools and technologies used in production. No progress bars. No self-ratings."
+  />
+
+  <div class="stack-grid">
+    {stackGroups.map((group) => (
+      <article class="bento-card card-pad">
+        <h3 class="stack-category">{group.category}</h3>
+        <div class="stack-items">
+          {group.items.map((item) => (
+            <span class="stack-item">{item}</span>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

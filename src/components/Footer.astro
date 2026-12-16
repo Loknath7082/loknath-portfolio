@@ -1,0 +1,20 @@
+---
+import { footer, site } from '../data/portfolio';
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-text">{site.name} · {site.email}</p>
+    <p class="footer-text">
+      {footer.builtWith}
+      <a
+        href={footer.linkUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-link"
+      >
+        {footer.linkLabel}
+      </a>
+    </p>
+  </div>
+</footer>

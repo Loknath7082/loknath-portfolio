@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import profileCutout from '../assets/profile_cutout.png';
+import { hero, site } from '../data/portfolio';
+---
+
+<header class="hero" aria-labelledby="hero-title">
+  <!-- Background layer: PORTFOLIO backdrop -->
+  <div class="hero-backdrop" aria-hidden="true">
+    <div class="backdrop-text">PORTFOLIO</div>
+  </div>
+
+  <!-- Center layer: Portrait cutout -->
+  <div class="hero-portrait" aria-hidden="true">
+    <Image
+      src={profileCutout}
+      alt=""
+      width={600}
+      height={800}
+      format="webp"
+      loading="eager"
+      class="portrait-img"
+    />
+  </div>
+
+  <!-- Left column: Name & Bio -->
+  <div class="hero-left">
+    <p class="hero-greeting">{hero.greeting}</p>
+
+    <div class="hero-name-stack">
+      <h1 id="hero-title" class="hero-name-line">{hero.nameLines[0]}</h1>
+      <p class="hero-name-line">{hero.nameLines[1]}</p>
+    </div>
+
+    <p class="hero-role">{hero.role}</p>
+
+    <div class="hero-bio">
+      <p class="hero-bio-line text-secondary">{hero.bioLines.join(' ')}</p>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="hero-cta" data-modal-trigger="modal-headervane">
+        {hero.ctaLabel}
+      </button>
+      <button
+        type="button"
+        data-copy-email={site.email}
+        class="hero-copy-email"
+      >
+        {hero.copyEmailLabel}
+      </button>
+    </div>
+
+    <div class="hero-meta">
+      {hero.meta.map((item) => (
+        <span>{item}</span>
+      ))}
+      <button type="button" class="proof-pill" data-modal-trigger="header-proof">
+        A+ CSP · 0 KB Core JS
+      </button>
+    </div>
+  </div>
+
+  <!-- Right column: Metrics -->
+  <div class="hero-right">
+    <div class="hero-metrics">
+      {hero.metrics.map((metric) => (
+        <div class="metric">
+          <span class="metric-value">{metric.value}</span>
+          <span class="metric-label">{metric.label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</header>

@@ -1,0 +1,26 @@
+---
+import { proofRows } from '../data/portfolio';
+---
+
+<section id="writing" aria-labelledby="track-record-heading" class="section">
+  <div class="track-record">
+    <div class="track-left">
+      <h2 id="track-record-heading" class="track-title">
+        BUILT <span class="accent">FAST.</span> AUDITED <span class="accent">REAL.</span>
+      </h2>
+      <div class="track-hero-stat">1,123+</div>
+    </div>
+
+    <div class="track-right">
+      {proofRows.map((row) => (
+        <div class="proof-row">
+          <div class="proof-left">
+            <span class="proof-name">{row.name}</span>
+            <span class="proof-detail">{row.detail}</span>
+          </div>
+          <span class="proof-stat">{row.stat}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

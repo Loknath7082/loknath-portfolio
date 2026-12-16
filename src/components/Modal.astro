@@ -1,0 +1,17 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  lead: string;
+}
+
+const { id, title, lead } = Astro.props;
+---
+
+<template id={id}>
+  <div class="modal-body">
+    <h2 id="modal-title" class="modal-title">{title}</h2>
+    <p class="modal-lead">{lead}</p>
+    <slot />
+  </div>
+</template>

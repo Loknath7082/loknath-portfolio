@@ -1,0 +1,42 @@
+---
+import { stackGroups, principles, manifestoQuote } from '../data/portfolio';
+---
+
+<section id="philosophy" aria-labelledby="philosophy-heading" class="section">
+  <header class="section-header section-header--single section-header--spaced">
+    <h2 id="philosophy-heading" class="section-display-title">
+      NOT JUST CODE. <span class="accent">CODE THAT HOLDS UP.</span>
+    </h2>
+  </header>
+
+  <div class="philosophy-stack">
+    <!-- Column 1: Verified Stack Table -->
+    <div class="stack-table">
+      {stackGroups.map((group) => (
+        <div class="stack-category-row">
+          <div class="stack-category-label">{group.category}</div>
+          <div class="stack-items-row">
+            {group.items.map((item) => (
+              <span class="stack-item-tag">{item}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Column 2: Engineering Principles -->
+    <div class="principles">
+      {principles.map((principle) => (
+        <div class="principle">
+          <h3 class="principle-title">{principle.title}</h3>
+          <p class="principle-desc">{principle.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <!-- Column 3: Manifesto Pull-Quote -->
+    <div class="manifesto-card">
+      <blockquote class="manifesto-quote">{manifestoQuote}</blockquote>
+    </div>
+  </div>
+</section>

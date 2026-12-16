@@ -1,0 +1,125 @@
+---
+import type { Project } from '../data/portfolio';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const isFlagshipWide = project.flagshipWide === true;
+---
+
+<article
+  class:list={['bento-card', 'project-card', 'reveal', { 'flagship-wide': isFlagshipWide }]}
+  data-index={project.index.toString().padStart(2, '0')}
+  data-project-id={project.id}
+  data-modal-trigger={`modal-${project.id}`}
+  tabindex="0"
+  aria-haspopup="dialog"
+>
+  <div class="project-card-header">
+    <div class="project-card-header-row">
+      <span class="project-index">{project.index.toString().padStart(2, '0')}</span>
+      {project.subtitle && <span class="project-subtitle">{project.subtitle}</span>}
+    </div>
+    <h3 class="project-title">{project.title}</h3>
+  </div>
+
+  {isFlagshipWide && project.visual === 'scorecard' && project.scorecard && (
+    <div class="project-proof">
+      <div class="proof-row">
+        <span class="proof-label">Domain</span>
+        <span class="proof-value">{project.scorecard.domain}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Grade</span>
+        <span class="proof-value accent">{project.scorecard.grade}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Score</span>
+        <span class="proof-value">{project.scorecard.score}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">CSP</span>
+        <span class="proof-value accent">{project.scorecard.csp}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Tests</span>
+        <span class="proof-value">{project.scorecard.tests}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Free Tools</span>
+        <span class="proof-value">{project.scorecard.tools}</span>
+      </div>
+    </div>
+  )}
+
+  {!isFlagshipWide && project.visual === 'scorecard' && project.scorecard && (
+    <div class="terminal">
+      <div class="proof-row">
+        <span class="proof-label">Domain</span>
+        <span class="proof-value">{project.scorecard.domain}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Grade</span>
+        <span class="proof-value accent">{project.scorecard.grade}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Score</span>
+        <span class="proof-value">{project.scorecard.score}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">CSP</span>
+        <span class="proof-value accent">{project.scorecard.csp}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Tests</span>
+        <span class="proof-value">{project.scorecard.tests}</span>
+      </div>
+      <div class="proof-row">
+        <span class="proof-label">Free Tools</span>
+        <span class="proof-value">{project.scorecard.tools}</span>
+      </div>
+    </div>
+  )}
+
+  {!isFlagshipWide && project.visual === 'cli' && project.cli && (
+    <div class="terminal terminal--cli">
+      <div class="terminal-command">{project.cli.command}</div>
+      <div class="terminal-result">{project.cli.result}</div>
+      <div class="terminal-detail">{project.cli.detail}</div>
+      {project.cli.findings.map((finding) => (
+        <div class="terminal-finding">{finding}</div>
+      ))}
+    </div>
+  )}
+
+  {!isFlagshipWide && project.badges && (
+    <div class="badge-row">
+      {project.badges.map((badge) => (
+        <span class="stat-badge">{badge}</span>
+      ))}
+    </div>
+  )}
+
+  <p class="project-summary">{project.summary}</p>
+
+  <div class="project-tags">
+    {project.tags.map((tag) => (
+      <span class="tech-tag">{tag}</span>
+    ))}
+  </div>
+
+  <div class="project-links">
+    {project.links.map((link) => (
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={link.primary ? 'link-btn link-btn--primary' : 'link-btn'}
+      >
+        {link.modalLabel}
+      </a>
+    ))}
+  </div>
+</article>

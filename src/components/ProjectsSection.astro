@@ -1,0 +1,37 @@
+---
+import { projects } from '../data/portfolio';
+import ProjectCard from './ProjectCard.astro';
+---
+
+<section id="shipped-work" aria-labelledby="shipped-work-heading" class="section reveal">
+  <header class="section-header">
+    <h2 id="shipped-work-heading" class="section-display-title">
+      WORK THAT <span class="accent">SHIPS.</span>
+    </h2>
+    <div class="section-intro">
+      <p class="section-desc">
+        Five production systems. Live demos. Test counts. Security proof you can inspect.
+      </p>
+      <div class="section-stats">
+        <div class="section-stat">
+          <span class="section-stat-value">05.</span>
+          <span class="section-stat-label">Projects</span>
+        </div>
+        <div class="section-stat">
+          <span class="section-stat-value">02.</span>
+          <span class="section-stat-label">Flagships</span>
+        </div>
+        <div class="section-stat">
+          <span class="section-stat-value">1,123.</span>
+          <span class="section-stat-label">Tests</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="projects-grid">
+    {projects.map((project) => (
+      <ProjectCard project={project} />
+    ))}
+  </div>
+</section>
