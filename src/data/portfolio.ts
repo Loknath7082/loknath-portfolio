@@ -359,7 +359,7 @@ export const principles: Principle[] = [
   },
   {
     title: 'Zero Trust by Default',
-    desc: 'No implicit trust — not between services, not between tenants, not between your code and an LLM.',
+    desc: 'No implicit trust: not between services, not between tenants, not between your code and an LLM.',
   },
   {
     title: 'Automate the Boring, Own the Critical',

@@ -162,14 +162,67 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px -10px 0px' });
     revealEls.forEach(function (el) { observer.observe(el); });
+  }
+
+  function initShowcaseTabs() {
+    var tabs = document.querySelectorAll('.project-tab');
+    if (!tabs.length) {
+      return;
+    }
+
+    var panels = document.querySelectorAll('.showcase-panel');
+
+    function activateTab(index) {
+      tabs.forEach(function (tab, i) {
+        var isActive = i === index;
+        tab.setAttribute('aria-selected', isActive);
+        if (panels[i]) {
+          panels[i].setAttribute('aria-hidden', !isActive);
+          // Toggle hidden attribute for CSS display control
+          if (isActive) {
+            panels[i].removeAttribute('hidden');
+          } else {
+            panels[i].setAttribute('hidden', '');
+          }
+        }
+      });
+    }
+
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () {
+        activateTab(index);
+      });
+
+      tab.addEventListener('keydown', function (event) {
+        var newIndex = index;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          newIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          newIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          newIndex = 0;
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          newIndex = tabs.length - 1;
+        } else {
+          return;
+        }
+        activateTab(newIndex);
+        tabs[newIndex].focus();
+      });
+    });
   }
 
   function initPortfolio() {
     initModalTriggers();
     initCopyEmail();
     initScrollReveal();
+    initShowcaseTabs();
   }
 
   if (document.readyState === 'loading') {

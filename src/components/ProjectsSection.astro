@@ -1,6 +1,5 @@
 ---
 import { projects } from '../data/portfolio';
-import ProjectCard from './ProjectCard.astro';
 ---
 
 <section id="shipped-work" aria-labelledby="shipped-work-heading" class="section reveal">
@@ -29,9 +28,84 @@ import ProjectCard from './ProjectCard.astro';
     </div>
   </header>
 
-  <div class="projects-grid">
-    {projects.map((project) => (
-      <ProjectCard project={project} />
-    ))}
+  <div class="work-showcase" role="tablist" aria-label="Projects showcase">
+    <!-- Left Column: Interactive Project Index -->
+    <div class="showcase-tabs" role="presentation">
+      {projects.map((project, index) => (
+        <button
+          type="button"
+          role="tab"
+          class="project-tab"
+          data-project-index={index}
+          aria-selected={index === 0}
+          aria-controls={`panel-${project.id}`}
+          id={`tab-${project.id}`}
+        >
+          <span class="tab-index">{project.index.toString().padStart(2, '0')}</span>
+          <div class="tab-content">
+            <span class="tab-title">{project.title}</span>
+            <span class="tab-subtitle">{project.subtitle}</span>
+          </div>
+          <span class="tab-arrow" aria-hidden="true">→</span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Right Column: Single Elevated Dark Detail Card -->
+    <div class="showcase-panels" role="presentation">
+      {projects.map((project, index) => (
+        <div
+          class="showcase-panel"
+          role="tabpanel"
+          id={`panel-${project.id}`}
+          aria-labelledby={`tab-${project.id}`}
+          aria-hidden={index !== 0}
+          data-project-index={index}
+          hidden={index !== 0}
+        >
+          <div class="showcase-card">
+            <div class="showcase-header">
+              <span class="showcase-counter">
+                {project.index.toString().padStart(2, '0')} / 05
+              </span>
+              <span class="showcase-category">{project.subtitle.toUpperCase()}</span>
+            </div>
+            <div class="showcase-accent-bar" aria-hidden="true"></div>
+            <h3 class="showcase-title">{project.title}</h3>
+            <p class="showcase-desc">{project.summary}</p>
+            <div class="showcase-metrics">
+              {project.badges && project.badges.map((badge) => (
+                <span class="showcase-metric">{badge}</span>
+              ))}
+              {project.scorecard && (
+                <span class="showcase-metric">{project.scorecard.grade} · {project.scorecard.score}</span>
+              )}
+              {project.cli && (
+                <span class="showcase-metric">{project.cli.result}</span>
+              )}
+            </div>
+            <div class="showcase-footer">
+              <div class="showcase-tags">
+                {project.tags.map((tag) => (
+                  <span class="showcase-tag">{tag}</span>
+                ))}
+              </div>
+              <div class="showcase-actions">
+                {project.links.map((link, linkIndex) => (
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={linkIndex === 0 && link.primary ? 'showcase-link showcase-link--primary' : 'showcase-link'}
+                  >
+                    {link.modalLabel}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
 </section>

@@ -4,7 +4,7 @@ import profileCutout from '../assets/profile_cutout.png';
 import { hero, site } from '../data/portfolio';
 ---
 
-<header class="hero" aria-labelledby="hero-title">
+<header class="hero hero-grid" aria-labelledby="hero-title">
   <!-- Background layer: PORTFOLIO backdrop -->
   <div class="hero-backdrop" aria-hidden="true">
     <div class="backdrop-text">PORTFOLIO</div>
@@ -28,8 +28,8 @@ import { hero, site } from '../data/portfolio';
     <p class="hero-greeting">{hero.greeting}</p>
 
     <div class="hero-name-stack">
-      <h1 id="hero-title" class="hero-name-line">{hero.nameLines[0]}</h1>
-      <p class="hero-name-line">{hero.nameLines[1]}</p>
+      <h1 id="hero-title" class="hero-name-line hero-name-line--first">{hero.nameLines[0]}</h1>
+      <p class="hero-name-line hero-name-line--last">{hero.nameLines[1]}</p>
     </div>
 
     <p class="hero-role">{hero.role}</p>
@@ -63,13 +63,15 @@ import { hero, site } from '../data/portfolio';
 
   <!-- Right column: Metrics -->
   <div class="hero-right">
-    <div class="hero-metrics">
+    <div class="hero-metrics" role="list" aria-label="Key metrics">
       {hero.metrics.map((metric) => (
-        <div class="metric">
+        <div class="metric" role="listitem">
           <span class="metric-value">{metric.value}</span>
           <span class="metric-label">{metric.label}</span>
         </div>
       ))}
     </div>
+    <!-- Mobile metrics divider -->
+    <div class="hero-metrics-divider" aria-hidden="true"></div>
   </div>
 </header>
