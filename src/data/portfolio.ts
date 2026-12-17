@@ -1,4 +1,4 @@
-export type IconName = 'github' | 'linkedin' | 'devto' | 'mail' | 'twitter' | 'external';
+export type IconName = 'github' | 'linkedin' | 'devto' | 'hashnode' | 'mail' | 'twitter' | 'external';
 
 export interface SiteMeta {
   name: string;
@@ -79,7 +79,7 @@ export const hero: HeroContent = {
   metrics: [
     { value: '1,123+', label: 'Automated Tests' },
     { value: 'A+', label: 'Live CSP Score' },
-    { value: '07', label: 'Semgrep SAST Rules' },
+    { value: '7', label: 'Semgrep SAST Rules' },
   ],
 };
 
@@ -127,7 +127,7 @@ export const projects: Project[] = [
   {
     id: 'headervane',
     title: 'HeaderVane',
-    subtitle: 'Flagship',
+    subtitle: 'LIVE SECURITY TOOL',
     visual: 'scorecard',
     index: 1,
     flagshipWide: true,
@@ -159,7 +159,7 @@ export const projects: Project[] = [
   {
     id: 'semgrep-rules',
     title: 'Next.js + Prisma Semgrep Rules',
-    subtitle: 'Flagship',
+    subtitle: 'OPEN-SOURCE SAST',
     visual: 'cli',
     index: 2,
     cli: {
@@ -191,7 +191,7 @@ export const projects: Project[] = [
   {
     id: 'tracedrop',
     title: 'TraceDrop PWA',
-    subtitle: 'Project',
+    subtitle: 'LIVE OFFLINE PWA',
     visual: 'badges',
     index: 3,
     badges: ['0 Server Requests', '259 Tests'],
@@ -215,7 +215,7 @@ export const projects: Project[] = [
   {
     id: 'secure-auth',
     title: 'secure-auth-demo',
-    subtitle: 'Reference',
+    subtitle: 'AUTH REFERENCE',
     visual: 'compact',
     index: 4,
     summary:
@@ -233,7 +233,7 @@ export const projects: Project[] = [
   {
     id: 'nodejs-perf',
     title: 'nodejs-perf-mistakes',
-    subtitle: 'Reference',
+    subtitle: 'PERF BENCHMARKS',
     visual: 'compact',
     index: 5,
     summary:
@@ -276,46 +276,51 @@ export const writing: WritingContent = {
 
 export interface StackGroup {
   category: string;
-  items: string[];
+  items: StackItem[];
+}
+
+export interface StackItem {
+  name: string;
+  icon?: string;
 }
 
 export const stackGroups: StackGroup[] = [
   {
     category: 'Full-Stack',
-    items: ['TypeScript', 'React', 'Next.js', 'Astro', 'Node.js', 'Python', 'Django'],
+    items: [
+      { name: 'TypeScript', icon: 'typescript' },
+      { name: 'React', icon: 'react' },
+      { name: 'Next.js', icon: 'nextjs' },
+      { name: 'Astro', icon: 'astro' },
+      { name: 'Node.js', icon: 'nodejs' },
+      { name: 'Python', icon: 'python' },
+      { name: 'Django', icon: 'django' },
+      { name: 'Tailwind CSS', icon: 'tailwind' },
+      { name: 'Zod', icon: 'zod' },
+    ],
   },
   {
     category: 'Data & Cloud',
-    items: ['PostgreSQL', 'MySQL', 'Prisma ORM', 'Cloudflare Workers', 'Vercel'],
+    items: [
+      { name: 'PostgreSQL', icon: 'postgresql' },
+      { name: 'MySQL', icon: 'mysql' },
+      { name: 'Prisma ORM', icon: 'prisma' },
+      { name: 'Cloudflare Workers', icon: 'cloudflare' },
+      { name: 'Vercel', icon: 'vercel' },
+      { name: 'Docker', icon: 'docker' },
+      { name: 'MongoDB', icon: 'mongodb' },
+    ],
   },
   {
     category: 'Testing & AppSec',
-    items: ['Playwright', 'Vitest', 'Semgrep', 'Burp Suite', 'OWASP Top 10'],
+    items: [
+      { name: 'Playwright', icon: 'playwright' },
+      { name: 'Vitest', icon: 'vitest' },
+      { name: 'Semgrep', icon: 'semgrep' },
+      { name: 'Burp Suite', icon: 'burp' },
+      { name: 'OWASP Top 10', icon: 'owasp' },
+    ],
   },
-];
-
-export interface MarqueeItem {
-  label: string;
-}
-
-export const marqueeItems: MarqueeItem[] = [
-  { label: 'TypeScript' },
-  { label: 'React' },
-  { label: 'Next.js' },
-  { label: 'Astro' },
-  { label: 'Node.js' },
-  { label: 'Python' },
-  { label: 'Django' },
-  { label: 'PostgreSQL' },
-  { label: 'MySQL' },
-  { label: 'Prisma ORM' },
-  { label: 'Cloudflare Workers' },
-  { label: 'Vercel' },
-  { label: 'Playwright' },
-  { label: 'Vitest' },
-  { label: 'Semgrep' },
-  { label: 'Burp Suite' },
-  { label: 'OWASP Top 10' },
 ];
 
 export interface ProofRow {
@@ -367,8 +372,6 @@ export const principles: Principle[] = [
   },
 ];
 
-export const manifestoQuote = 'SHIP THE FEATURE, THEN AUDIT IT LIKE AN ATTACKER BEFORE USERS DO.';
-
 export interface ProofModalContent {
   id: string;
   title: string;
@@ -399,6 +402,6 @@ export const footer = {
 export const navLinks = [
   { label: 'WORK', href: '#shipped-work' },
   { label: 'AUDITS', href: '#writing' },
-  { label: 'STACK', href: '#stack' },
+  { label: 'STACK', href: '#philosophy' },
   { label: 'CONTACT', href: '#contact' },
 ];

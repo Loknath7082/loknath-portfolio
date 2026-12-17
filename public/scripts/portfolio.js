@@ -167,53 +167,184 @@
   }
 
   function initShowcaseTabs() {
-    var tabs = document.querySelectorAll('.project-tab');
-    if (!tabs.length) {
-      return;
-    }
+    // Desktop tabs and panels
+    var desktopTabs = document.querySelectorAll('.showcase-desktop .project-tab');
+    var desktopPanels = document.querySelectorAll('.showcase-desktop .showcase-panel');
 
-    var panels = document.querySelectorAll('.showcase-panel');
+    // Mobile tabs and panels
+    var mobileTabs = document.querySelectorAll('.showcase-mobile .project-tab');
+    var mobilePanels = document.querySelectorAll('.showcase-mobile .showcase-panel');
 
-    function activateTab(index) {
-      tabs.forEach(function (tab, i) {
+    var isMobile = window.matchMedia('(max-width: 767px)').matches;
+
+    function activateDesktopTab(index) {
+      desktopTabs.forEach(function (tab, i) {
         var isActive = i === index;
         tab.setAttribute('aria-selected', isActive);
-        if (panels[i]) {
-          panels[i].setAttribute('aria-hidden', !isActive);
-          // Toggle hidden attribute for CSS display control
+        if (desktopPanels[i]) {
+          desktopPanels[i].setAttribute('aria-hidden', !isActive);
           if (isActive) {
-            panels[i].removeAttribute('hidden');
+            desktopPanels[i].removeAttribute('hidden');
           } else {
-            panels[i].setAttribute('hidden', '');
+            desktopPanels[i].setAttribute('hidden', '');
           }
         }
       });
     }
 
-    tabs.forEach(function (tab, index) {
+    function activateMobileTab(index) {
+      mobileTabs.forEach(function (tab, i) {
+        var isActive = i === index;
+        var panel = mobilePanels[i];
+        if (isActive) {
+          // Check if this panel is already open
+          var wasOpen = panel.classList.contains('is-open');
+          if (wasOpen) {
+            // Close it
+            panel.classList.remove('is-open');
+            panel.setAttribute('aria-hidden', 'true');
+            panel.setAttribute('hidden', '');
+            tab.setAttribute('aria-selected', 'false');
+          } else {
+            // Close all other panels first
+            mobilePanels.forEach(function (p, pi) {
+              if (pi !== i) {
+                p.classList.remove('is-open');
+                p.setAttribute('aria-hidden', 'true');
+                p.setAttribute('hidden', '');
+                mobileTabs[pi].setAttribute('aria-selected', 'false');
+              }
+            });
+            // Open this panel
+            panel.classList.add('is-open');
+            panel.removeAttribute('hidden');
+            panel.setAttribute('aria-hidden', 'false');
+            tab.setAttribute('aria-selected', 'true');
+          }
+        }
+      });
+    }
+
+    // Desktop tab handlers
+    desktopTabs.forEach(function (tab, index) {
       tab.addEventListener('click', function () {
-        activateTab(index);
+        if (!isMobile) {
+          activateDesktopTab(index);
+        }
       });
 
       tab.addEventListener('keydown', function (event) {
+        if (isMobile) return;
         var newIndex = index;
         if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
           event.preventDefault();
-          newIndex = (index + 1) % tabs.length;
+          newIndex = (index + 1) % desktopTabs.length;
         } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
           event.preventDefault();
-          newIndex = (index - 1 + tabs.length) % tabs.length;
+          newIndex = (index - 1 + desktopTabs.length) % desktopTabs.length;
         } else if (event.key === 'Home') {
           event.preventDefault();
           newIndex = 0;
         } else if (event.key === 'End') {
           event.preventDefault();
-          newIndex = tabs.length - 1;
+          newIndex = desktopTabs.length - 1;
         } else {
           return;
         }
-        activateTab(newIndex);
-        tabs[newIndex].focus();
+        activateDesktopTab(newIndex);
+        desktopTabs[newIndex].focus();
+      });
+    });
+
+    // Mobile tab handlers
+    mobileTabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () {
+        if (isMobile) {
+          activateMobileTab(index);
+        }
+      });
+
+      tab.addEventListener('keydown', function (event) {
+        if (!isMobile) return;
+        var newIndex = index;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          newIndex = (index + 1) % mobileTabs.length;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          newIndex = (index - 1 + mobileTabs.length) % mobileTabs.length;
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          newIndex = 0;
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          newIndex = mobileTabs.length - 1;
+        } else {
+          return;
+        }
+        activateMobileTab(newIndex);
+        mobileTabs[newIndex].focus();
+      });
+    });
+
+    // Handle resize to switch between desktop/mobile mode
+    var resizeHandler = function () {
+      var newIsMobile = window.matchMedia('(max-width: 767px)').matches;
+      if (newIsMobile !== isMobile) {
+        isMobile = newIsMobile;
+        // Reset all states on resize
+        desktopTabs.forEach(function (tab, i) {
+          tab.setAttribute('aria-selected', i === 0);
+          if (desktopPanels[i]) {
+            desktopPanels[i].setAttribute('aria-hidden', i !== 0);
+            if (i === 0) {
+              desktopPanels[i].removeAttribute('hidden');
+            } else {
+              desktopPanels[i].setAttribute('hidden', '');
+            }
+          }
+        });
+        mobileTabs.forEach(function (tab, i) {
+          tab.setAttribute('aria-selected', 'false');
+          if (mobilePanels[i]) {
+            mobilePanels[i].classList.remove('is-open');
+            mobilePanels[i].setAttribute('aria-hidden', 'true');
+            mobilePanels[i].setAttribute('hidden', '');
+          }
+        });
+      }
+    };
+
+    window.addEventListener('resize', resizeHandler);
+  }
+
+  // Cursor-aware liquid ripple for buttons
+  function initLiquidRipple() {
+    var buttons = document.querySelectorAll('.liquid-btn');
+    if (!buttons.length) {
+      return;
+    }
+
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      return;
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('pointerenter', function (e) {
+        var rect = btn.getBoundingClientRect();
+        var rx = e.clientX - rect.left;
+        var ry = e.clientY - rect.top;
+        btn.style.setProperty('--rx', rx + 'px');
+        btn.style.setProperty('--ry', ry + 'px');
+      });
+
+      btn.addEventListener('pointermove', function (e) {
+        var rect = btn.getBoundingClientRect();
+        var rx = e.clientX - rect.left;
+        var ry = e.clientY - rect.top;
+        btn.style.setProperty('--rx', rx + 'px');
+        btn.style.setProperty('--ry', ry + 'px');
       });
     });
   }
@@ -223,6 +354,7 @@
     initCopyEmail();
     initScrollReveal();
     initShowcaseTabs();
+    initLiquidRipple();
   }
 
   if (document.readyState === 'loading') {

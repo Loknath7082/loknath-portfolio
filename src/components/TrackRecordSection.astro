@@ -2,25 +2,23 @@
 import { proofRows } from '../data/portfolio';
 ---
 
-<section id="writing" aria-labelledby="track-record-heading" class="section">
-  <div class="track-record">
-    <div class="track-left">
-      <h2 id="track-record-heading" class="track-title">
-        BUILT <span class="accent">FAST.</span> AUDITED <span class="accent">REAL.</span>
-      </h2>
-      <div class="track-hero-stat">1,123+</div>
-    </div>
+<section id="writing" aria-labelledby="track-record-heading" class="section reveal">
+  <header class="section-header section-header--single section-header--spaced">
+    <h2 id="track-record-heading" class="section-display-title">
+      SECURITY PROOF
+    </h2>
+    <p class="section-desc">
+      Four independent audits proving production-grade security on live systems.
+    </p>
+  </header>
 
-    <div class="track-right">
-      {proofRows.map((row) => (
-        <div class="proof-row">
-          <div class="proof-left">
-            <span class="proof-name">{row.name}</span>
-            <span class="proof-detail">{row.detail}</span>
-          </div>
-          <span class="proof-stat">{row.stat}</span>
-        </div>
-      ))}
-    </div>
+  <div class="track-record">
+    {proofRows.map((row) => (
+      <article class="track-card card-3d">
+        <div class="track-stat-badge">{row.stat}</div>
+        <h3 class="track-name">{row.name}</h3>
+        <p class="track-detail">{row.detail}</p>
+      </article>
+    ))}
   </div>
 </section>

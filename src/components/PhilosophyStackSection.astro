@@ -1,44 +1,67 @@
 ---
-import { stackGroups, principles, manifestoQuote } from '../data/portfolio';
+import { stackGroups, principles } from '../data/portfolio';
+import { techIcons } from '../data/techIcons';
 ---
 
-<section id="philosophy" aria-labelledby="philosophy-heading" class="section">
+<section id="philosophy" aria-labelledby="philosophy-heading" class="section reveal">
   <header class="section-header section-header--single section-header--spaced">
     <h2 id="philosophy-heading" class="section-display-title">
-      NOT JUST CODE. <span class="accent">CODE THAT HOLDS UP.</span>
+      PRODUCTION STACK
     </h2>
+    <p class="section-desc">
+      Battle-tested technologies powering production systems at scale.
+    </p>
   </header>
 
   <div class="philosophy-stack">
-    <!-- Column 1: Verified Stack Table -->
-    <div class="stack-table">
-      {stackGroups.map((group) => (
-        <div class="stack-category-row">
-          <div class="stack-category-label">{group.category}</div>
-          <div class="stack-items-row">
-            {group.items.map((item) => (
-              <span class="stack-item-tag">{item}</span>
-            ))}
-          </div>
-        </div>
-      ))}
+    <!-- Top: 3 Elevated Stack Cards -->
+    <div class="stack-card card-3d">
+      <div class="stack-category-label">Full-Stack</div>
+      <p class="stack-category-subtitle">Interfaces, APIs &amp; schema validation</p>
+      <div class="stack-items-row">
+        {stackGroups[0].items.map((item) => (
+          <span class="stack-item-tag" data-brand={item.icon}>
+            {item.icon && techIcons[item.icon] && <span class="brand-icon" set:html={techIcons[item.icon].svg} />}
+            {item.name}
+          </span>
+        ))}
+      </div>
     </div>
 
-    <!-- Column 2: Engineering Principles -->
-    <div class="principles">
+    <div class="stack-card card-3d">
+      <div class="stack-category-label">Data & Cloud</div>
+      <p class="stack-category-subtitle">Databases, containers &amp; edge deploy</p>
+      <div class="stack-items-row">
+        {stackGroups[1].items.map((item) => (
+          <span class="stack-item-tag" data-brand={item.icon}>
+            {item.icon && techIcons[item.icon] && <span class="brand-icon" set:html={techIcons[item.icon].svg} />}
+            {item.name}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <div class="stack-card card-3d">
+      <div class="stack-category-label">Testing & AppSec</div>
+      <p class="stack-category-subtitle">E2E testing, SAST &amp; security audits</p>
+      <div class="stack-items-row">
+        {stackGroups[2].items.map((item) => (
+          <span class="stack-item-tag" data-brand={item.icon}>
+            {item.icon && techIcons[item.icon] && <span class="brand-icon" set:html={techIcons[item.icon].svg} />}
+            {item.name}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <!-- Bottom: Engineering Principles Strip -->
+    <div class="principles-strip" role="list" aria-label="Engineering principles">
       {principles.map((principle) => (
-        <div class="principle">
+        <article class="principle-card card-3d" role="listitem">
           <h3 class="principle-title">{principle.title}</h3>
           <p class="principle-desc">{principle.desc}</p>
-        </div>
+        </article>
       ))}
-    </div>
-
-    <!-- Column 3: Manifesto Pull-Quote -->
-    <div class="manifesto-card">
-      <span class="manifesto-tag">SECURITY PRINCIPLE</span>
-      <div class="manifesto-accent-bar" aria-hidden="true"></div>
-      <blockquote class="manifesto-quote">{manifestoQuote}</blockquote>
     </div>
   </div>
 </section>

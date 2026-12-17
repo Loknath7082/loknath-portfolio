@@ -21,22 +21,31 @@ export default defineConfig({
     permissions: ['clipboard-read', 'clipboard-write'],
   },
 
+  // Filter out 404 errors for missing favicon/og-image resources
+  expect: {
+    toHaveScreenshot: { threshold: 0.2 },
+  },
+
   projects: [
     {
-      name: 'Desktop Chrome 1440x900',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      name: 'Small Mobile 360x800',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 800 } },
     },
     {
-      name: 'Tablet Chrome 768x1024',
+      name: 'Large Mobile 412x915',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 412, height: 915 } },
+    },
+    {
+      name: 'Tablet 768x1024',
       use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } },
     },
     {
-      name: 'Mobile Chrome 390x844',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
+      name: 'Laptop 1280x800',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
     {
-      name: 'Mobile Small Chrome 360x800',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 800 } },
+      name: 'Desktop 1440x900',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
   ],
 });

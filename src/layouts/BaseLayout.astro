@@ -26,14 +26,14 @@ const canonicalURL = new URL(Astro.url.pathname, site.canonicalOrigin);
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${site.canonicalOrigin}/og-image.png`} />
+    <meta property="og:image" content={`${site.canonicalOrigin}/og-image.svg`} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalURL} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${site.canonicalOrigin}/og-image.png`} />
+    <meta name="twitter:image" content={`${site.canonicalOrigin}/og-image.svg`} />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -46,13 +46,23 @@ const canonicalURL = new URL(Astro.url.pathname, site.canonicalOrigin);
     <link rel="preconnect" href="https://dev.to" />
   </head>
   <body>
-    <!-- Top Floating Pill Nav -->
-    <nav class="nav-pill" aria-label="Main navigation">
-      <span class="nav-mark" aria-hidden="true"></span>
-      {navLinks.map((link) => (
-        <a href={link.href} class="nav-link">{link.label}</a>
-      ))}
-    </nav>
+    <!-- Clean Sticky Header -->
+    <header class="site-header" role="banner">
+      <div class="site-header-inner">
+        <!-- Left: Brand link with LP mark -->
+        <a href="#" class="site-brand" aria-label="Loknath Patel — Home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">Loknath Patel</span>
+        </a>
+
+        <!-- Right: Nav links -->
+        <nav class="site-nav" aria-label="Main navigation">
+          {navLinks.map((link) => (
+            <a href={link.href} class="site-nav-link">{link.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
 
     <slot />
     <PortfolioScript />

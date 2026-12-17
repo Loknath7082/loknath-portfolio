@@ -5,102 +5,184 @@ import { projects } from '../data/portfolio';
 <section id="shipped-work" aria-labelledby="shipped-work-heading" class="section reveal">
   <header class="section-header">
     <h2 id="shipped-work-heading" class="section-display-title">
-      WORK THAT <span class="accent">SHIPS.</span>
+      PROJECTS
     </h2>
     <div class="section-intro">
       <p class="section-desc">
-        Five production systems. Live demos. Test counts. Security proof you can inspect.
+        Five production systems with live demos, automated tests, and verifiable security proof.
       </p>
       <div class="section-stats">
         <div class="section-stat">
           <span class="section-stat-value">05.</span>
           <span class="section-stat-label">Projects</span>
         </div>
-        <div class="section-stat">
-          <span class="section-stat-value">02.</span>
-          <span class="section-stat-label">Flagships</span>
-        </div>
-        <div class="section-stat">
-          <span class="section-stat-value">1,123.</span>
-          <span class="section-stat-label">Tests</span>
-        </div>
       </div>
     </div>
   </header>
 
-  <div class="work-showcase" role="tablist" aria-label="Projects showcase">
-    <!-- Left Column: Interactive Project Index -->
-    <div class="showcase-tabs" role="presentation">
-      {projects.map((project, index) => (
-        <button
-          type="button"
-          role="tab"
-          class="project-tab"
-          data-project-index={index}
-          aria-selected={index === 0}
-          aria-controls={`panel-${project.id}`}
-          id={`tab-${project.id}`}
-        >
-          <span class="tab-index">{project.index.toString().padStart(2, '0')}</span>
-          <div class="tab-content">
-            <span class="tab-title">{project.title}</span>
-            <span class="tab-subtitle">{project.subtitle}</span>
+  <div class="projects-showcase" role="tablist" aria-label="Projects showcase">
+    <!-- Desktop (>= 768px): 2-column layout - tabs in first column, panels in second -->
+    <div class="showcase-desktop" role="presentation">
+      <!-- Left Column: Interactive Project Index -->
+      <div class="showcase-tabs" role="presentation">
+        {projects.map((project, index) => (
+          <button
+            type="button"
+            role="tab"
+            class="project-tab"
+            data-project-index={index}
+            aria-selected={index === 0}
+            aria-controls={`panel-${project.id}`}
+            id={`tab-${project.id}`}
+          >
+            <span class="tab-index">{project.index.toString().padStart(2, '0')}</span>
+            <div class="tab-content">
+              <span class="tab-title">{project.title}</span>
+              <span class="tab-subtitle">{project.subtitle}</span>
+            </div>
+            <span class="tab-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Right Column: Single Elevated Preview Card -->
+      <div class="showcase-panels" role="presentation">
+        {projects.map((project, index) => (
+          <div
+            class="showcase-panel"
+            role="tabpanel"
+            id={`panel-${project.id}`}
+            aria-labelledby={`tab-${project.id}`}
+            aria-hidden={index !== 0}
+            data-project-index={index}
+            hidden={index !== 0}
+          >
+            <div class="showcase-card card-3d">
+              <div class="showcase-header">
+                <span class="showcase-counter">
+                  {project.index.toString().padStart(2, '0')} / 05
+                </span>
+                <span class="showcase-category">{project.subtitle.toUpperCase()}</span>
+              </div>
+              <div class="showcase-accent-bar" aria-hidden="true"></div>
+              <h3 class="showcase-title">{project.title}</h3>
+              <p class="showcase-desc">{project.summary}</p>
+              <div class="showcase-metrics">
+                {project.badges && project.badges.map((badge) => (
+                  <span class="showcase-metric">{badge}</span>
+                ))}
+                {project.scorecard && (
+                  <span class="showcase-metric">{project.scorecard.grade} · {project.scorecard.score}</span>
+                )}
+                {project.cli && (
+                  <span class="showcase-metric">{project.cli.result}</span>
+                )}
+              </div>
+              <div class="showcase-footer">
+                <div class="showcase-tags">
+                  {project.tags.map((tag) => (
+                    <span class="showcase-tag">{tag}</span>
+                  ))}
+                </div>
+                <div class="showcase-actions">
+                  {project.links.map((link, linkIndex) => (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class={linkIndex === 0 && link.primary ? 'pill-btn pill-btn--primary liquid-btn' : 'pill-btn pill-btn--secondary liquid-btn'}
+                    >
+                      <span class="ripple-bg" aria-hidden="true"></span>
+                      <span class="pill-btn-label">{link.modalLabel}</span>
+                      <span class="pill-btn-arrow" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-          <span class="tab-arrow" aria-hidden="true">→</span>
-        </button>
-      ))}
+        ))}
+      </div>
     </div>
 
-    <!-- Right Column: Single Elevated Dark Detail Card -->
-    <div class="showcase-panels" role="presentation">
+    <!-- Mobile (< 768px): Inline accordion - each tab followed by its panel -->
+    <div class="showcase-mobile" role="presentation">
       {projects.map((project, index) => (
-        <div
-          class="showcase-panel"
-          role="tabpanel"
-          id={`panel-${project.id}`}
-          aria-labelledby={`tab-${project.id}`}
-          aria-hidden={index !== 0}
-          data-project-index={index}
-          hidden={index !== 0}
-        >
-          <div class="showcase-card">
-            <div class="showcase-header">
-              <span class="showcase-counter">
-                {project.index.toString().padStart(2, '0')} / 05
-              </span>
-              <span class="showcase-category">{project.subtitle.toUpperCase()}</span>
+        <div class="mobile-accordion-item" role="presentation">
+          <button
+            type="button"
+            role="tab"
+            class="project-tab"
+            data-project-index={index}
+            aria-selected="false"
+            aria-controls={`panel-mobile-${project.id}`}
+            id={`tab-mobile-${project.id}`}
+          >
+            <span class="tab-index">{project.index.toString().padStart(2, '0')}</span>
+            <div class="tab-content">
+              <span class="tab-title">{project.title}</span>
+              <span class="tab-subtitle">{project.subtitle}</span>
             </div>
-            <div class="showcase-accent-bar" aria-hidden="true"></div>
-            <h3 class="showcase-title">{project.title}</h3>
-            <p class="showcase-desc">{project.summary}</p>
-            <div class="showcase-metrics">
-              {project.badges && project.badges.map((badge) => (
-                <span class="showcase-metric">{badge}</span>
-              ))}
-              {project.scorecard && (
-                <span class="showcase-metric">{project.scorecard.grade} · {project.scorecard.score}</span>
-              )}
-              {project.cli && (
-                <span class="showcase-metric">{project.cli.result}</span>
-              )}
-            </div>
-            <div class="showcase-footer">
-              <div class="showcase-tags">
-                {project.tags.map((tag) => (
-                  <span class="showcase-tag">{tag}</span>
-                ))}
+            <span class="tab-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </span>
+          </button>
+          <div
+            class="showcase-panel"
+            role="tabpanel"
+            id={`panel-mobile-${project.id}`}
+            aria-labelledby={`tab-mobile-${project.id}`}
+            aria-hidden="true"
+            data-project-index={index}
+            hidden
+          >
+            <div class="showcase-card card-3d">
+              <div class="showcase-header">
+                <span class="showcase-counter">
+                  {project.index.toString().padStart(2, '0')} / 05
+                </span>
+                <span class="showcase-category">{project.subtitle.toUpperCase()}</span>
               </div>
-              <div class="showcase-actions">
-                {project.links.map((link, linkIndex) => (
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class={linkIndex === 0 && link.primary ? 'showcase-link showcase-link--primary' : 'showcase-link'}
-                  >
-                    {link.modalLabel}
-                  </a>
+              <div class="showcase-accent-bar" aria-hidden="true"></div>
+              <h3 class="showcase-title">{project.title}</h3>
+              <p class="showcase-desc">{project.summary}</p>
+              <div class="showcase-metrics">
+                {project.badges && project.badges.map((badge) => (
+                  <span class="showcase-metric">{badge}</span>
                 ))}
+                {project.scorecard && (
+                  <span class="showcase-metric">{project.scorecard.grade} · {project.scorecard.score}</span>
+                )}
+                {project.cli && (
+                  <span class="showcase-metric">{project.cli.result}</span>
+                )}
+              </div>
+              <div class="showcase-footer">
+                <div class="showcase-tags">
+                  {project.tags.map((tag) => (
+                    <span class="showcase-tag">{tag}</span>
+                  ))}
+                </div>
+                <div class="showcase-actions">
+                  {project.links.map((link, linkIndex) => (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class={linkIndex === 0 && link.primary ? 'pill-btn pill-btn--primary liquid-btn' : 'pill-btn pill-btn--secondary liquid-btn'}
+                    >
+                      <span class="ripple-bg" aria-hidden="true"></span>
+                      <span class="pill-btn-label">{link.modalLabel}</span>
+                      <span class="pill-btn-arrow" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                      </span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
