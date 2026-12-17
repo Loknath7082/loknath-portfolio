@@ -401,35 +401,35 @@ a:hover {
   }
 }
 
-/* Hero Load Animation - 1.4s portfolioReveal + staggered fade-up */
+/* Hero Load Animation - calm, GPU-only editorial choreography */
 @keyframes portfolioReveal {
-  0% {
+  from {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes portraitRise {
+  from {
     opacity: 0;
-    transform: scale(0.97);
-    letter-spacing: 0em;
-    -webkit-text-fill-color: #5A2418;
-    color: #5A2418;
+    transform: translateY(48px);
   }
-  55% {
+  to {
     opacity: 1;
-    -webkit-text-fill-color: #5A2418;
-    color: #5A2418;
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    letter-spacing: -0.03em;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
+    transform: translateY(0);
   }
 }
 
 @keyframes fadeUpStagger {
-  0% {
+  from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(20px);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translateY(0);
   }
@@ -447,24 +447,20 @@ a:hover {
 }
 
 .hero .backdrop-text {
-  animation: portfolioReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+  animation: portfolioReveal 1.15s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both,
     sheen 8s ease-in-out 1.4s infinite;
-  opacity: 0;
-}
-
-.hero .hero-left {
-  animation: fadeUpStagger 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
-  opacity: 0;
 }
 
 .hero .hero-portrait {
-  animation: fadeUpStagger 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
-  opacity: 0;
+  animation: portraitRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.hero .hero-left {
+  animation: fadeUpStagger 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
 }
 
 .hero .hero-right {
-  animation: fadeUpStagger 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
-  opacity: 0;
+  animation: fadeUpStagger 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
 }
 
 /* Center layer - Portrait cutout */
