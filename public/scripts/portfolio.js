@@ -349,12 +349,202 @@
     });
   }
 
+  // Active-section pill in the sticky navbar (scroll-spy)
+  function initNavScrollSpy() {
+    var nav = document.querySelector('.site-nav');
+    if (!nav) {
+      return;
+    }
+
+    var links = Array.prototype.slice.call(nav.querySelectorAll('.site-nav-link'));
+    if (!links.length) {
+      return;
+    }
+
+    // Resolve every navbar href to its section, keeping navbar order:
+    // WORK (#shipped-work), AUDITS (#writing), STACK (#philosophy), CONTACT (#contact).
+    var sections = links.map(function (link) {
+      var href = link.getAttribute('href') || '';
+      if (href.charAt(0) !== '#' || href.length < 2) {
+        return null;
+      }
+      return document.getElementById(href.slice(1));
+    });
+
+    var hasSections = sections.some(function (section) {
+      return section !== null;
+    });
+    if (!hasSections) {
+      return;
+    }
+
+    var activeLink = null;
+    var intersecting = [];
+    var lockedUntil = 0;
+    var frame = 0;
+
+    function setActive(link) {
+      if (link === activeLink) {
+        return;
+      }
+      activeLink = link;
+      links.forEach(function (item) {
+        var isActive = item === link;
+        item.classList.toggle('is-active', isActive);
+        if (isActive) {
+          item.setAttribute('aria-current', 'location');
+        } else {
+          item.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function scrollY() {
+      return window.pageYOffset || document.documentElement.scrollTop || 0;
+    }
+
+    function atHeroTop() {
+      return scrollY() <= 1;
+    }
+
+    function atPageBottom() {
+      var doc = document.documentElement;
+      return scrollY() + window.innerHeight >= doc.scrollHeight - 2;
+    }
+
+    function resolveActive() {
+      if (Date.now() < lockedUntil) {
+        return;
+      }
+      // Back at the hero top: no section is active.
+      if (atHeroTop()) {
+        setActive(null);
+        return;
+      }
+      // Bottom of the page: CONTACT wins even if the observer band misses the footer.
+      if (atPageBottom()) {
+        setActive(links[links.length - 1]);
+        return;
+      }
+      // Otherwise highlight the first section inside the observer band.
+      for (var i = 0; i < sections.length; i += 1) {
+        if (sections[i] && intersecting.indexOf(sections[i]) !== -1) {
+          setActive(links[i]);
+          return;
+        }
+      }
+    }
+
+    function requestResolve() {
+      if (frame) {
+        return;
+      }
+      frame = window.requestAnimationFrame(function () {
+        frame = 0;
+        resolveActive();
+      });
+    }
+
+    // Instant feedback on click; the short lock keeps the pill from flickering
+    // through intermediate sections during the smooth scroll.
+    links.forEach(function (link) {
+      link.addEventListener('click', function () {
+        lockedUntil = Date.now() + 700;
+        setActive(link);
+        window.setTimeout(function () {
+          lockedUntil = 0;
+          resolveActive();
+        }, 720);
+      });
+    });
+
+    window.addEventListener('scroll', requestResolve, { passive: true });
+    window.addEventListener('resize', requestResolve);
+
+    if (!('IntersectionObserver' in window)) {
+      return;
+    }
+
+    var header = document.querySelector('.site-header');
+    var headerHeight = header ? header.offsetHeight : 64;
+    var topOffset = Math.round(headerHeight + 8);
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var position = intersecting.indexOf(entry.target);
+        if (entry.isIntersecting && position === -1) {
+          intersecting.push(entry.target);
+        } else if (!entry.isIntersecting && position !== -1) {
+          intersecting.splice(position, 1);
+        }
+      });
+      resolveActive();
+    }, {
+      rootMargin: '-' + topOffset + 'px 0px -45% 0px',
+      threshold: 0
+    });
+
+    sections.forEach(function (section) {
+      if (section) {
+        observer.observe(section);
+      }
+    });
+
+    resolveActive();
+  }
+
+  // Cursor-tracking studio spotlight for .card-3d surfaces (fine pointers only)
+  function initCardSpotlight() {
+    var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!finePointer || reduceMotion) {
+      return;
+    }
+
+    var cards = document.querySelectorAll('.card-3d');
+    if (!cards.length) {
+      return;
+    }
+
+    var frame = 0;
+    var pending = null;
+
+    function applySpotlight() {
+      frame = 0;
+      if (!pending) {
+        return;
+      }
+      var card = pending.card;
+      var rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (pending.x - rect.left) + 'px');
+      card.style.setProperty('--my', (pending.y - rect.top) + 'px');
+      pending = null;
+    }
+
+    cards.forEach(function (card) {
+      card.addEventListener('pointermove', function (event) {
+        pending = { card: card, x: event.clientX, y: event.clientY };
+        if (!frame) {
+          frame = window.requestAnimationFrame(applySpotlight);
+        }
+      });
+
+      card.addEventListener('pointerleave', function () {
+        pending = null;
+        card.style.removeProperty('--mx');
+        card.style.removeProperty('--my');
+      });
+    });
+  }
+
   function initPortfolio() {
     initModalTriggers();
     initCopyEmail();
     initScrollReveal();
     initShowcaseTabs();
     initLiquidRipple();
+    initNavScrollSpy();
+    initCardSpotlight();
   }
 
   if (document.readyState === 'loading') {

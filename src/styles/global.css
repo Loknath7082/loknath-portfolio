@@ -202,25 +202,66 @@ a:hover {
   box-shadow: var(--shadow-elevation-hover);
 }
 
-/* AnveshX Exact Dark-Mode .card-3d Surface */
+/* AnveshX Exact Dark-Mode .card-3d Surface — physical dark-metallic 3D slab */
 .card-3d {
-  background: var(--card-3d-bg);
-  border: 1px solid var(--card-3d-border);
-  border-bottom: 5px solid var(--card-3d-border-bottom);
-  box-shadow: var(--card-3d-shadow);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  position: relative;
+  background: linear-gradient(180deg, #242B29 0%, #161B1A 55%, #111514 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.28);
+  border-bottom: 6px solid #1C2321;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.70),
+    0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 34px -6px rgba(0, 0, 0, 0.92),
+    0 6px 14px -2px rgba(0, 0, 0, 0.80);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
   overflow: hidden;
   max-width: 100%;
   min-width: 0;
   border-radius: 12px;
 }
 
+/* Cursor-tracking studio spotlight (driven by --mx/--my from initCardSpotlight) */
+.card-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.085), transparent 65%);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+/* Keep card content above the spotlight without disturbing absolute badges */
+.card-3d > * {
+  position: relative;
+  z-index: 2;
+}
+
+.card-3d > .track-stat-badge {
+  position: absolute;
+  z-index: 2;
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .card-3d:hover::before {
+    opacity: 1;
+  }
+
   .card-3d:hover {
-    transform: translateY(-3px);
-    border-color: var(--card-3d-border-hover);
-    border-bottom-color: var(--card-3d-border-bottom-hover);
-    box-shadow: var(--card-3d-shadow-hover);
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.24);
+    border-top-color: rgba(255, 255, 255, 0.42);
+    border-bottom-color: #252E2B;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1.5px 0 rgba(0, 0, 0, 0.78),
+      0 1px 0 rgba(255, 255, 255, 0.18),
+      0 26px 48px -8px rgba(0, 0, 0, 0.96),
+      0 10px 22px -4px rgba(0, 0, 0, 0.86);
   }
 }
 
@@ -292,7 +333,15 @@ a:hover {
   }
 }
 
+/* Every nav link carries the same pill box at rest, so switching the active
+   state never shifts layout. */
 .site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -300,11 +349,19 @@ a:hover {
   text-transform: none;
   letter-spacing: 0;
   white-space: nowrap;
-  transition: color 0.2s ease;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
 .site-nav-link:hover {
   color: var(--accent);
+}
+
+/* Active section pill - box metrics stay identical to the resting pill. */
+.site-nav a.is-active,
+.site-nav a[aria-current="location"] {
+  background: rgba(240, 84, 50, 0.14);
+  border-color: rgba(240, 84, 50, 0.40);
+  color: #F5F7F6;
 }
 
 @media (max-width: 480px) {
@@ -314,13 +371,22 @@ a:hover {
   }
 
   .site-nav {
-    gap: 10px;
+    gap: 4px;
+  }
+
+  .site-nav-link {
+    padding: 4px 7px;
+    font-size: 12px;
   }
 }
 
 @media (max-width: 420px) {
+  .site-nav {
+    gap: 2px;
+  }
+
   .site-nav-link {
-    font-size: 12px;
+    padding: 4px 6px;
   }
 
   .brand-text {
@@ -328,9 +394,19 @@ a:hover {
   }
 }
 
-@media (max-width: 370px) {
+@media (max-width: 400px) {
   .site-nav-link {
     font-size: 11px;
+  }
+}
+
+@media (max-width: 370px) {
+  .site-nav {
+    gap: 0;
+  }
+
+  .site-nav-link {
+    padding: 4px 3px;
   }
 }
 
@@ -1087,7 +1163,7 @@ a:hover {
 }
 
 .hero-metrics.card-3d {
-  border-bottom: 5px solid var(--card-3d-border-bottom);
+  border-bottom: 6px solid #1C2321;
 }
 
 .metric {
