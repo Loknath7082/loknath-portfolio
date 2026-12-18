@@ -25,7 +25,7 @@ export const site: SiteMeta = {
   title: 'Loknath Patel · Full-Stack & AppSec Engineer',
   description:
     'Shipping web tools. Breaking AI-generated code. Building production TypeScript & Node.js apps, custom Semgrep SAST rules, and privacy-first browser tools.',
-  canonicalOrigin: 'https://loknath-patel.vercel.app',
+  canonicalOrigin: 'https://loknath-portfolio.loklabs.workers.dev',
   email: 'ploknath174@gmail.com',
   github: 'https://github.com/Loknath7082',
   linkedin: 'https://www.linkedin.com/in/loknath-patel',

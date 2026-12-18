@@ -1086,7 +1086,10 @@ test.describe('Portfolio - Cross-device verification', () => {
   // Footer social icons hover brand colors test
   test('footer social icons transition to brand colors on hover', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    // Site CSS collapses transitions under reduced motion; this keeps color reads deterministic.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPortfolio(page);
+    await page.locator('.social-dock').scrollIntoViewIfNeeded();
 
     const socialItems = page.locator('.social-dock .social-dock-item');
     await expect(socialItems).toHaveCount(4);
@@ -1316,7 +1319,11 @@ test.describe('CSP Compliance', () => {
     expect(headers).toContain('X-Frame-Options: DENY');
 
     expect(html).not.toMatch(/\sstyle="/);
-    expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/i);
+    // Non-executable JSON-LD metadata is exempt; executable inline scripts remain banned.
+    expect(html).not.toMatch(
+      /<script(?![^>]*\bsrc=)(?![^>]*\btype=["']application\/ld\+json["'])/i
+    );
+    expect(html).toContain('type="application/ld+json"');
     expect(html).not.toMatch(/\son\w+="[^"]*"/i);
 
     expect(html).toMatch(/<script\s[^>]*src="\/scripts\/portfolio\.js"/);

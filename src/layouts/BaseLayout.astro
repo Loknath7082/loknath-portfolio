@@ -10,6 +10,23 @@ interface Props {
 
 const { title, description = site.description } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, site.canonicalOrigin);
+const socialImageURL = `${site.canonicalOrigin}/og-image.png`;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Loknath Patel',
+  jobTitle: 'Full-Stack & AppSec Engineer',
+  url: `${site.canonicalOrigin}/`,
+  image: socialImageURL,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Indore',
+    addressRegion: 'Madhya Pradesh',
+    addressCountry: 'IN',
+  },
+  sameAs: [site.github, site.linkedin, site.devto, site.hashnode],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -26,14 +43,22 @@ const canonicalURL = new URL(Astro.url.pathname, site.canonicalOrigin);
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${site.canonicalOrigin}/og-image.svg`} />
+    <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Loknath Patel, Full-Stack &amp; AppSec Engineer" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalURL} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${site.canonicalOrigin}/og-image.svg`} />
+    <meta name="twitter:image" content={socialImageURL} />
+    <meta name="twitter:image:alt" content="Loknath Patel, Full-Stack &amp; AppSec Engineer" />
+
+    <!-- Person structured data (non-executable JSON-LD, allowed under script-src 'self') -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
