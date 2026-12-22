@@ -74,18 +74,13 @@ import { projects } from '../data/portfolio';
                   <span class="showcase-metric">{badge}</span>
                 ))}
                 {project.scorecard && (
-                  <span class="showcase-metric">{project.scorecard.grade} · {project.scorecard.score}</span>
+                  <span class="showcase-metric">{project.scorecard.grade} {project.scorecard.score}</span>
                 )}
                 {project.cli && (
                   <span class="showcase-metric">{project.cli.result}</span>
                 )}
               </div>
               <div class="showcase-footer">
-                <div class="showcase-tags">
-                  {project.tags.map((tag) => (
-                    <span class="showcase-tag">{tag}</span>
-                  ))}
-                </div>
                 <div class="showcase-actions">
                   {project.links.map((link, linkIndex) => (
                     <a
@@ -155,18 +150,13 @@ import { projects } from '../data/portfolio';
                   <span class="showcase-metric">{badge}</span>
                 ))}
                 {project.scorecard && (
-                  <span class="showcase-metric">{project.scorecard.grade} · {project.scorecard.score}</span>
+                  <span class="showcase-metric">{project.scorecard.grade} {project.scorecard.score}</span>
                 )}
                 {project.cli && (
                   <span class="showcase-metric">{project.cli.result}</span>
                 )}
               </div>
               <div class="showcase-footer">
-                <div class="showcase-tags">
-                  {project.tags.map((tag) => (
-                    <span class="showcase-tag">{tag}</span>
-                  ))}
-                </div>
                 <div class="showcase-actions">
                   {project.links.map((link, linkIndex) => (
                     <a

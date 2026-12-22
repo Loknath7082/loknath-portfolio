@@ -136,7 +136,7 @@ test.describe('Portfolio - Cross-device verification', () => {
       await expect(page.locator('h1.hero-name-line')).toContainText('LOKNATH');
       await expect(page.locator('.hero-name-stack')).toContainText('PATEL');
       await expect(page.locator('.hero-role')).toContainText('FULL-STACK');
-      await expect(page.locator('.backdrop-text')).toContainText('PORTFOLIO');
+      await expect(page.locator('.backdrop-text')).toHaveCount(0);
       await expect(page.locator('.portrait-img')).toBeVisible();
       await expect(page.locator('#shipped-work-heading')).toBeVisible();
       await expect(page.locator('#shipped-work-heading')).toContainText('PROJECTS');
@@ -154,20 +154,43 @@ test.describe('Portfolio - Cross-device verification', () => {
         'header-proof'
       );
 
-      // Check new project subtitles (visible tabs only)
+      // Check project subtitles in slot order (visible tabs only)
       const subtitles = await visibleProjectTabs(page, viewport.width).locator('.tab-subtitle').allInnerTexts();
-      expect(subtitles).toContain('LIVE SECURITY TOOL');
-      expect(subtitles).toContain('OPEN-SOURCE SAST');
-      expect(subtitles).toContain('LIVE OFFLINE PWA');
-      expect(subtitles).toContain('AUTH REFERENCE');
-      expect(subtitles).toContain('PERF BENCHMARKS');
+      expect(subtitles).toEqual([
+        'LIVE SECURITY TOOL',
+        'PRIVACY-FIRST ATS',
+        'OPEN-SOURCE SAST',
+        'LIVE OFFLINE PWA',
+        'AUTH REFERENCE',
+      ]);
 
-      // Check new stack items
+      // Check updated Production Stack (23 items, legacy stack removed)
       const stackItems = await page.locator('.stack-item-tag').allInnerTexts();
-      expect(stackItems.some(item => item.includes('Tailwind'))).toBeTruthy();
-      expect(stackItems.some(item => item.includes('Zod'))).toBeTruthy();
-      expect(stackItems.some(item => item.includes('Docker'))).toBeTruthy();
-      expect(stackItems.some(item => item.includes('MongoDB'))).toBeTruthy();
+      expect(stackItems).toHaveLength(23);
+      for (const expected of [
+        'TypeScript',
+        'Hono',
+        'Sanity CMS',
+        'Tailwind',
+        'Zod',
+        'Cloudflare Workers',
+        'Cloudflare D1/KV',
+        'Upstash Redis',
+        'Docker',
+        'GitHub Actions',
+        'Burp Suite',
+      ]) {
+        expect(stackItems.some((item) => item.includes(expected)), `stack should include ${expected}`).toBeTruthy();
+      }
+      for (const removed of ['Django', 'MySQL', 'MongoDB']) {
+        expect(stackItems.some((item) => item.includes(removed)), `stack should not include ${removed}`).toBeFalsy();
+      }
+
+      // Hero stats card removed; portrait and location copy remain
+      await expect(page.locator('.hero-metrics')).toHaveCount(0);
+      await expect(page.locator('.hero-portrait')).toHaveCount(1);
+      await expect(page.locator('.hero-meta')).toContainText('WORLDWIDE · INDIA (REMOTE)');
+      await expect(page.locator('body')).not.toContainText('Indore');
 
       await expectNoHorizontalOverflow(page);
       expect(runtimeErrors, `Runtime errors on ${testInfo.project.name}`).toHaveLength(0);
@@ -194,7 +217,8 @@ test.describe('Portfolio - Cross-device verification', () => {
     await expectWithinWidth(page.locator('.hero-grid'), viewportWidth, 'Hero grid');
     await expectWithinWidth(page.locator('.hero-left'), viewportWidth, 'Hero left column');
     await expectWithinWidth(page.locator('.hero-bio'), viewportWidth, 'Hero bio');
-    await expectWithinWidth(page.locator('.hero-bio-line'), viewportWidth, 'Hero bio paragraph');
+    await expectWithinWidth(page.locator('.hero-bio-line').first(), viewportWidth, 'Hero bio paragraph');
+    await expectWithinWidth(page.locator('.hero-bio-line').last(), viewportWidth, 'Hero bio second line');
 
     // Check all section display titles
     await expectAllWithinWidth(page, '.section-display-title', viewportWidth, 'Section display title');
@@ -286,8 +310,10 @@ test.describe('Portfolio - Cross-device verification', () => {
     await expectWithinWidth(page.locator('.hero-grid'), viewportWidth, '360 hero grid');
     await expectWithinWidth(page.locator('.hero-left'), viewportWidth, '360 hero left');
     await expectWithinWidth(page.locator('.hero-bio'), viewportWidth, '360 hero bio');
-    await expectWithinWidth(page.locator('.hero-bio-line'), viewportWidth, '360 hero bio paragraph');
-    await expectWithinWidth(page.locator('.backdrop-text'), viewportWidth, '360 PORTFOLIO backdrop');
+    await expectWithinWidth(page.locator('.hero-bio-line').first(), viewportWidth, '360 hero bio paragraph');
+    await expectWithinWidth(page.locator('.hero-bio-line').last(), viewportWidth, '360 hero bio second line');
+    await expectWithinWidth(page.locator('.portrait-img'), viewportWidth, '360 portrait cutout');
+    await expect(page.locator('.backdrop-text')).toHaveCount(0);
 
     // Section display titles
     await expectAllWithinWidth(page, '.section-display-title', viewportWidth, '360 Section display title');
@@ -335,26 +361,13 @@ test.describe('Portfolio - Cross-device verification', () => {
     expect(runtimeErrors, `Runtime errors on ${testInfo.project.name}`).toHaveLength(0);
   });
 
-  test('PORTFOLIO load reveal animation completes and settles fully visible', async ({
+  test('hero load reveal animation completes and settles fully visible without backdrop wordmark', async ({
     page,
   }, testInfo) => {
     const runtimeErrors = await openPortfolio(page);
 
-    const backdrop = page.locator('.backdrop-text');
-    await expect(backdrop).toBeVisible();
-
-    const animationName = await backdrop.evaluate(
-      (element) => getComputedStyle(element).animationName
-    );
-    expect(animationName).toContain('portfolioReveal');
-
-    await expect
-      .poll(
-        () =>
-          backdrop.evaluate((element) => Number(getComputedStyle(element).opacity)),
-        { timeout: 4000 }
-      )
-      .toBe(1);
+    await expect(page.locator('.backdrop-text')).toHaveCount(0);
+    await expect(page.locator('.hero-backdrop')).toHaveCount(0);
 
     for (const selector of ['.hero-left', '.hero-portrait', '.hero-right']) {
       await expect
@@ -368,16 +381,14 @@ test.describe('Portfolio - Cross-device verification', () => {
         .toBe(1);
     }
 
-    const fillMode = await backdrop.evaluate(
-      (element) => getComputedStyle(element).animationFillMode
-    );
-    // .backdrop-text runs two animations (portfolioReveal + sheen), so fill-mode is a
-    // comma-separated list like "both, none". Accept "both" or "forwards" per animation.
-    const fillModes = fillMode.split(',').map((mode) => mode.trim());
-    expect(
-      fillModes.some((mode) => mode === 'both' || mode === 'forwards'),
-      `animation-fill-mode should include "both" or "forwards" (got "${fillMode}")`
-    ).toBe(true);
+    const fillMode = await page
+      .locator('.hero-portrait')
+      .evaluate((element) => getComputedStyle(element).animationFillMode);
+    expect(fillMode).toContain('both');
+    const animationName = await page
+      .locator('.hero-portrait')
+      .evaluate((element) => getComputedStyle(element).animationName);
+    expect(animationName).toContain('portraitRise');
     expect(runtimeErrors, `Runtime errors on ${testInfo.project.name}`).toHaveLength(0);
   });
 
@@ -423,7 +434,7 @@ test.describe('Portfolio - Cross-device verification', () => {
     expect(runtimeErrors, `Runtime errors on ${testInfo.project.name}`).toHaveLength(0);
   });
 
-  test('desktop hero fits above the fold at 1280x800 and 1440x900 without colliding with PORTFOLIO', async ({
+  test('desktop hero name, role, and CTAs fit above the fold at 1280x800 and 1440x900', async ({
     page,
   }, testInfo) => {
     // Only run on desktop viewports (>= 1024px width)
@@ -442,14 +453,7 @@ test.describe('Portfolio - Cross-device verification', () => {
       const runtimeErrors = await openPortfolio(page);
       const label = `${viewport.width}x${viewport.height}`;
 
-      const backdrop = page.locator('.backdrop-text');
-      await expect
-        .poll(
-          () =>
-            backdrop.evaluate((element) => Number(getComputedStyle(element).opacity)),
-          { timeout: 4000, message: `${label} PORTFOLIO reveal should settle` }
-        )
-        .toBe(1);
+      await expect(page.locator('.backdrop-text')).toHaveCount(0);
       await expect
         .poll(
           () =>
@@ -460,15 +464,18 @@ test.describe('Portfolio - Cross-device verification', () => {
         )
         .toBe(1);
 
-      // NEW TWO-BAND DESIGN: Only visual band (PORTFOLIO backdrop + portrait) must be above fold
-      const visualBandAboveFold = [
+      // Wordmark is removed: portrait, name, role, and CTAs all sit cleanly above the fold
+      const aboveFold = [
         ['.portrait-img', 'portrait cutout'],
-        ['.backdrop-text', 'PORTFOLIO backdrop'],
+        ['.hero-name-stack', 'LOKNATH PATEL.'],
+        ['.hero-role', 'hero role'],
+        ['.hero-actions', 'hero CTAs'],
       ] as const;
 
-      for (const [selector, name] of visualBandAboveFold) {
+      for (const [selector, name] of aboveFold) {
         const locator = page.locator(selector).first();
         await expectWithinWidth(locator, viewport.width, `${label} ${name}`);
+        await expect(locator).toBeVisible();
         const box = await locator.boundingBox();
         expect(box, `${label} ${name} should have a bounding box`).not.toBeNull();
         if (box) {
@@ -476,41 +483,51 @@ test.describe('Portfolio - Cross-device verification', () => {
           expect(
             box.y + box.height,
             `${label} ${name} bottom should be above the fold`
-          ).toBeLessThanOrEqual(viewport.height + 4); // 4px tolerance for sub-pixel rendering
+          ).toBeLessThanOrEqual(viewport.height + 4);
         }
       }
 
-      // Content band elements (name, buttons, meta, metrics) should be visible but not necessarily above fold
-      const contentBandVisible = [
-        ['.hero-name-stack', 'LOKNATH PATEL.'],
+      for (const [selector, name] of [
         ['.hero-cta', 'VIEW WORK'],
-        ['.hero-meta', 'REMOTE WORLDWIDE'],
-      ] as const;
-
-      for (const [selector, name] of contentBandVisible) {
-        const locator = page.locator(selector).first();
-        await expect(locator).toBeVisible();
-        await expectWithinWidth(locator, viewport.width, `${label} ${name}`);
+        ['.hero-copy-email', 'COPY EMAIL'],
+      ] as const) {
+        const box = await page.locator(selector).first().evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, bottom: r.bottom, left: r.left, right: r.right };
+        });
+        expect(box.scrollWidth, `${label} ${name} should not clip its label`).toBeLessThanOrEqual(box.clientWidth + 1);
+        expect(box.bottom, `${label} ${name} should be above the fold`).toBeLessThanOrEqual(viewport.height);
+        expect(box.left, `${label} ${name} left inside viewport`).toBeGreaterThanOrEqual(0);
+        expect(box.right, `${label} ${name} right inside viewport`).toBeLessThanOrEqual(viewport.width);
       }
 
-      const metrics = page.locator('.hero-metrics .metric');
-      await expect(metrics).toHaveCount(3);
-      for (let index = 0; index < 3; index += 1) {
-        const metric = metrics.nth(index);
-        await expect(metric).toBeVisible();
-        await expectWithinWidth(metric, viewport.width, `${label} stat ${index + 1}`);
+      // Minimal hero: no stats card; portrait sits in the right column beside the text
+      await expect(page.locator('.hero-metrics')).toHaveCount(0);
+      const portrait = page.locator('.hero-portrait');
+      await expect(portrait).toBeVisible();
+      await expectWithinWidth(portrait, viewport.width, `${label} portrait frame`);
+
+      const portraitBox = await portrait.boundingBox();
+      expect(portraitBox, `${label} portrait frame should have a bounding box`).not.toBeNull();
+      if (portraitBox) {
+        expect(portraitBox.y, `${label} portrait top should be above the fold`).toBeGreaterThanOrEqual(0);
+        expect(portraitBox.y + portraitBox.height, `${label} portrait bottom should be above the fold`).toBeLessThanOrEqual(
+          viewport.height + 4
+        );
+        expect(portraitBox.x, `${label} portrait left inside viewport`).toBeGreaterThanOrEqual(0);
+        expect(portraitBox.x + portraitBox.width, `${label} portrait right inside viewport`).toBeLessThanOrEqual(
+          viewport.width + 4
+        );
       }
 
-      const metricsBox = await page.locator('.hero-metrics').boundingBox();
-      const backdropBox = await backdrop.boundingBox();
-      expect(metricsBox).not.toBeNull();
-      expect(backdropBox).not.toBeNull();
-      if (metricsBox && backdropBox) {
-        // Metrics card should be visible (in content band below visual band)
-        expect(metricsBox.y).toBeGreaterThanOrEqual(0);
-        // Just verify it doesn't overflow horizontally
-        expect(metricsBox.x).toBeGreaterThanOrEqual(0);
-        expect(metricsBox.x + metricsBox.width).toBeLessThanOrEqual(viewport.width + 4);
+      const leftBox = await page.locator('.hero-left').boundingBox();
+      const rightBox = await page.locator('.hero-right').boundingBox();
+      expect(leftBox).not.toBeNull();
+      expect(rightBox).not.toBeNull();
+      if (leftBox && rightBox) {
+        expect(rightBox.x, `${label} right portrait column should sit beside the left text column`).toBeGreaterThanOrEqual(
+          leftBox.x + leftBox.width - 1
+        );
       }
 
       expect(runtimeErrors, `${label} runtime errors`).toHaveLength(0);
@@ -550,7 +567,7 @@ test.describe('Portfolio - Cross-device verification', () => {
   });
 
   // Mandatory geometry assertions to prevent visual regressions
-  test('mobile hero geometry: buttons side-by-side, metrics stacked vertically, PATEL. flush-left with LOKNATH', async ({ page }, testInfo) => {
+  test('mobile hero geometry: portrait centered above name, buttons side-by-side, PATEL. flush-left with LOKNATH', async ({ page }, testInfo) => {
     // Only run on mobile projects (viewport width < 640)
     const projectViewport = testInfo.project.use.viewport;
     if (!projectViewport || projectViewport.width >= 640) {
@@ -563,49 +580,95 @@ test.describe('Portfolio - Cross-device verification', () => {
 
     const viewWorkRect = await getRect(page, '.hero-cta');
     const copyEmailRect = await getRect(page, '.hero-copy-email');
-    const stat1Rect = await getRect(page, '.hero-metrics .metric:nth-child(1)');
-    const stat3Rect = await getRect(page, '.hero-metrics .metric:nth-child(3)');
+    const portraitRect = await getRect(page, '.hero-portrait');
+    const leftRect = await getRect(page, '.hero-left');
     const loknathRect = await getRect(page, '.hero-name-line--first');
     const patelRect = await getRect(page, '.hero-name-line--last');
 
+    // Compact portrait sits centered above the hero text
+    const portraitCenter = (portraitRect.left + portraitRect.right) / 2;
+    expect(
+      Math.abs(portraitCenter - viewportSize.width / 2),
+      'Portrait should be horizontally centered on mobile'
+    ).toBeLessThanOrEqual(2);
+    expect(portraitRect.bottom, 'Portrait should sit above hero text column').toBeLessThanOrEqual(leftRect.top + 1);
+    expect(portraitRect.width, 'Portrait should stay compact on mobile').toBeLessThanOrEqual(180);
+    expect(portraitRect.right, 'Portrait should not overflow viewport').toBeLessThanOrEqual(viewportSize.width);
+
     // Buttons side-by-side in one row
     expect(Math.abs(viewWorkRect.top - copyEmailRect.top), 'VIEW WORK and COPY EMAIL should be horizontally aligned').toBeLessThan(8);
-
-    // All 3 metrics stacked vertically (stat3 below stat1)
-    expect(stat3Rect.top, 'Stat 3 should be below stat 1 (vertical stack)').toBeGreaterThan(stat1Rect.bottom + 4);
 
     // PATEL. aligns flush-left with LOKNATH (within 8px tolerance)
     expect(Math.abs(patelRect.left - loknathRect.left), 'PATEL. should align flush-left with LOKNATH').toBeLessThan(8);
     expect(patelRect.right, 'PATEL. should not overflow viewport').toBeLessThanOrEqual(viewportSize.width - 10);
   });
 
-  test('tablet hero geometry at 768x1024: no huge gap below portrait, 2-column layout active', async ({ page }) => {
+  test('tablet hero geometry at 768x1024: two-column layout active with portrait in right column', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await openPortfolio(page);
 
-    const helloRect = await getRect(page, '.hero-greeting');
-    const portraitRect = await getRect(page, '.portrait-img');
-    const metricsContainerRect = await getRect(page, '.hero-metrics');
-    const bioRect = await getRect(page, '.hero-bio');
+    const leftRect = await getRect(page, '.hero-left');
+    const rightRect = await getRect(page, '.hero-right');
+    const portraitRect = await getRect(page, '.hero-portrait');
+    const nameRect = await getRect(page, '.hero-name-stack');
+    const actionsRect = await getRect(page, '.hero-actions');
 
-    // No huge vertical black gap between portrait and Hello, I'm (under 100px)
-    expect(helloRect.top - portraitRect.bottom, 'Gap between portrait and greeting should be under 100px').toBeLessThan(100);
+    // 2-column layout: portrait column sits to the right of the text column
+    expect(rightRect.left, 'Right column should start after the left text column').toBeGreaterThanOrEqual(leftRect.right - 1);
+    expect(portraitRect.left, 'Portrait frame should sit in the right column').toBeGreaterThanOrEqual(leftRect.right);
+    expect(portraitRect.left, 'Portrait frame stays inside right column').toBeGreaterThanOrEqual(rightRect.left - 1);
+    expect(portraitRect.right, 'Portrait frame stays inside right column').toBeLessThanOrEqual(rightRect.right + 1);
+    expect(portraitRect.width, 'Tablet portrait should be sizable').toBeGreaterThanOrEqual(240);
 
-    // 2-column layout: metrics container in right column beside bio
-    expect(metricsContainerRect.left, 'Metrics should be in right column (left > bio.left + 150)').toBeGreaterThan(bioRect.left + 150);
+    // Text content lives in the left column and stays beside the portrait
+    expect(nameRect.right, 'Name stays within the left column').toBeLessThanOrEqual(leftRect.right + 1);
+    expect(actionsRect.right, 'CTAs stay within the left column').toBeLessThanOrEqual(leftRect.right + 1);
+    expect(nameRect.right, 'Name should not collide with portrait').toBeLessThanOrEqual(portraitRect.left);
+    expect(actionsRect.right, 'CTAs should not collide with portrait').toBeLessThanOrEqual(portraitRect.left);
   });
 
-  test('desktop hero geometry at 1440x900: LOKNATH does not collide with PORTFOLIO backdrop', async ({ page }) => {
+  test('desktop hero geometry at 1440x900: portrait, text, and right column never overlap', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPortfolio(page);
+    await page.waitForTimeout(1200);
 
-    const loknathRect = await getRect(page, '.hero-name-line--first');
-    const backdropTextRect = await getRect(page, '.backdrop-text');
+    await expect(page.locator('.backdrop-text')).toHaveCount(0);
 
-    // LOKNATH should sit cleanly below PORTFOLIO baseline (bottom of LOKNATH >= bottom of PORTFOLIO)
-    const belowBaseline = loknathRect.bottom >= backdropTextRect.bottom - 8;
+    const overlaps = (a: { left: number; right: number; top: number; bottom: number }, b: { left: number; right: number; top: number; bottom: number }) =>
+      a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-    expect(belowBaseline, 'LOKNATH must sit below PORTFOLIO baseline').toBeTruthy();
+    const portrait = await getRect(page, '.portrait-img');
+    const portraitFrame = await getRect(page, '.hero-portrait');
+    const left = await getRect(page, '.hero-left');
+    const right = await getRect(page, '.hero-right');
+    const name = await getRect(page, '.hero-name-line--first');
+    const role = await getRect(page, '.hero-role');
+    const actions = await getRect(page, '.hero-actions');
+    const meta = await getRect(page, '.hero-meta');
+
+    expect(overlaps(portrait, left), 'Portrait must not overlap hero text column').toBeFalsy();
+    expect(overlaps(left, right), 'Hero text column must not overlap right portrait column').toBeFalsy();
+    expect(overlaps(name, right), 'Name must not overlap right portrait column').toBeFalsy();
+    expect(overlaps(role, right), 'Role must not overlap right portrait column').toBeFalsy();
+    expect(overlaps(actions, right), 'CTAs must not overlap right portrait column').toBeFalsy();
+    expect(overlaps(meta, right), 'Meta must not overlap right portrait column').toBeFalsy();
+    expect(portrait.left, 'Portrait sits in the right column beside text').toBeGreaterThanOrEqual(left.right);
+    expect(portraitFrame.left, 'Portrait frame sits beside text').toBeGreaterThanOrEqual(left.right);
+    expect(portraitFrame.left, 'Portrait frame inside right column').toBeGreaterThanOrEqual(right.left - 1);
+    expect(portraitFrame.right, 'Portrait frame inside right column').toBeLessThanOrEqual(right.right + 1);
+    expect(portraitFrame.bottom, 'Portrait frame bottom sits above the fold').toBeLessThanOrEqual(900);
+
+    const imageInfo = await page.locator('.hero-portrait .portrait-img').evaluate((img) => {
+      const image = img as HTMLImageElement;
+      return {
+        complete: image.complete,
+        naturalWidth: image.naturalWidth,
+        naturalHeight: image.naturalHeight,
+      };
+    });
+    expect(imageInfo.complete, 'Portrait image loaded').toBeTruthy();
+    expect(imageInfo.naturalWidth, 'Portrait image natural width').toBeGreaterThan(0);
+    expect(imageInfo.naturalHeight, 'Portrait image natural height').toBeGreaterThan(0);
   });
 
   // Zero em dashes anywhere on the page
@@ -616,7 +679,7 @@ test.describe('Portfolio - Cross-device verification', () => {
     await expectNoEmDashes(page);
   });
 
-  test('desktop hero PATEL. indent and no PORTFOLIO collision at 1440x900', async ({ page }, testInfo) => {
+  test('desktop hero PATEL. alignment and above-fold CTAs at 1440x900', async ({ page }, testInfo) => {
     // Only run on desktop viewports (>= 1024px width)
     const projectViewport = testInfo.project.use.viewport;
     if (!projectViewport || projectViewport.width < 1024) {
@@ -628,17 +691,16 @@ test.describe('Portfolio - Cross-device verification', () => {
 
     const loknathRect = await getRect(page, '.hero-name-line--first');
     const patelRect = await getRect(page, '.hero-name-line--last');
-    const backdropTextRect = await getRect(page, '.backdrop-text');
+    const actionsRect = await getRect(page, '.hero-actions');
     const viewportWidth = 1440;
 
-    // NEW DESIGN: PATEL. is flush-left with LOKNATH (same left edge, within 2px)
+    await expect(page.locator('.backdrop-text')).toHaveCount(0);
+    // PATEL. is flush-left with LOKNATH (same left edge, within 2px)
     expect(Math.abs(patelRect.left - loknathRect.left), 'PATEL. must share exact same left edge as LOKNATH (within 2px)').toBeLessThanOrEqual(2);
     // PATEL. stays within viewport (no horizontal overflow)
     expect(patelRect.right, 'PATEL. should not overflow viewport').toBeLessThanOrEqual(viewportWidth);
-    // Verify LOKNATH sits below PORTFOLIO baseline (vertical separation)
-    expect(loknathRect.bottom, 'LOKNATH should sit below PORTFOLIO baseline').toBeGreaterThanOrEqual(backdropTextRect.bottom - 8);
-    // Verify PATEL. also sits below PORTFOLIO baseline
-    expect(patelRect.bottom, 'PATEL. should sit below PORTFOLIO baseline').toBeGreaterThanOrEqual(backdropTextRect.bottom - 8);
+    // CTAs remain above the fold on a 900px-tall viewport
+    expect(actionsRect.bottom, 'Hero CTAs should sit above the fold').toBeLessThanOrEqual(900);
   });
 
   test('SELECTED WORK showcase tab switching updates panel at 1440x900', async ({ page }) => {
@@ -661,10 +723,10 @@ test.describe('Portfolio - Cross-device verification', () => {
     // Test ALL tabs 01 through 05 with computed-style assertions
     const expectedTabs = [
       { index: 0, counter: '01 / 05', title: 'HeaderVane', repoUrl: 'https://headervane.loklabs.workers.dev' },
-      { index: 1, counter: '02 / 05', title: 'Next.js + Prisma Semgrep Rules', repoUrl: 'https://github.com/Loknath7082/nextjs-prisma-security-rules' },
-      { index: 2, counter: '03 / 05', title: 'TraceDrop PWA', repoUrl: 'https://tracedrop.loklabs.workers.dev' },
-      { index: 3, counter: '04 / 05', title: 'secure-auth-demo', repoUrl: 'https://github.com/Loknath7082/secure-auth-demo' },
-      { index: 4, counter: '05 / 05', title: 'nodejs-perf-mistakes', repoUrl: 'https://github.com/Loknath7082/nodejs-perf-mistakes' },
+      { index: 1, counter: '02 / 05', title: 'ResumeVane', repoUrl: 'https://resumevane.loklabs.workers.dev' },
+      { index: 2, counter: '03 / 05', title: 'Next.js + Prisma Semgrep Rules', repoUrl: 'https://github.com/Loknath7082/nextjs-prisma-security-rules' },
+      { index: 3, counter: '04 / 05', title: 'TraceDrop PWA', repoUrl: 'https://tracedrop.loklabs.workers.dev' },
+      { index: 4, counter: '05 / 05', title: 'secure-auth-demo', repoUrl: 'https://github.com/Loknath7082/secure-auth-demo' },
     ];
 
     for (const expected of expectedTabs) {
@@ -848,10 +910,10 @@ test.describe('Portfolio - Cross-device verification', () => {
     // Desktop: clicking tabs switches panel but always keeps one open
     const expectedTabs = [
       { index: 0, counter: '01 / 05', title: 'HeaderVane' },
-      { index: 1, counter: '02 / 05', title: 'Next.js + Prisma Semgrep Rules' },
-      { index: 2, counter: '03 / 05', title: 'TraceDrop PWA' },
-      { index: 3, counter: '04 / 05', title: 'secure-auth-demo' },
-      { index: 4, counter: '05 / 05', title: 'nodejs-perf-mistakes' },
+      { index: 1, counter: '02 / 05', title: 'ResumeVane' },
+      { index: 2, counter: '03 / 05', title: 'Next.js + Prisma Semgrep Rules' },
+      { index: 3, counter: '04 / 05', title: 'TraceDrop PWA' },
+      { index: 4, counter: '05 / 05', title: 'secure-auth-demo' },
     ];
 
     for (const expected of expectedTabs) {
@@ -967,30 +1029,31 @@ test.describe('Portfolio - Cross-device verification', () => {
     }
   });
 
-  // Hero PORTFOLIO top position test on mobile
-  test('hero PORTFOLIO top position has no empty void on mobile (top <= 300px)', async ({ page }, testInfo) => {
+  // Hero content above the fold on mobile (no oversized wordmark pushing it down)
+  test('mobile hero name, role, and CTAs sit above the fold without a wordmark void', async ({ page }, testInfo) => {
     const viewportWidth = testInfo.project.use.viewport?.width as number;
+    const viewportHeight = testInfo.project.use.viewport?.height as number;
     if (viewportWidth >= 640) {
       test.skip();
     }
 
     await openPortfolio(page);
 
-    const backdrop = page.locator('.backdrop-text');
-    await expect(backdrop).toBeVisible();
+    await expect(page.locator('.backdrop-text')).toHaveCount(0);
+    await expect(page.locator('.hero-backdrop')).toHaveCount(0);
 
-    const box = await backdrop.boundingBox();
-    expect(box).not.toBeNull();
-
-    if (box) {
-      console.log(`${testInfo.project.name}: PORTFOLIO top = ${box.y}px`);
-      // PORTFOLIO is positioned after sticky header (64px) + hero visual band
-      expect(box.y, 'PORTFOLIO backdrop top should be <= 300px from viewport top').toBeLessThanOrEqual(300);
+    for (const selector of ['.hero-name-stack', '.hero-role', '.hero-actions']) {
+      const box = await page.locator(selector).first().boundingBox();
+      expect(box, `${selector} should have a bounding box`).not.toBeNull();
+      if (box) {
+        expect(box.y, `${selector} top should be below header`).toBeGreaterThanOrEqual(64);
+        expect(box.y + box.height, `${selector} bottom should be above the fold`).toBeLessThanOrEqual(viewportHeight);
+      }
     }
   });
 
-  // Portrait sits tightly against PORTFOLIO bottom fade (mobile only) - skip if NaN
-  test('portrait sits tightly against PORTFOLIO bottom fade on mobile', async ({ page }, testInfo) => {
+  // Portrait sits directly above the hero content band (no negative-margin overlap)
+  test('portrait sits tightly above hero content band on mobile', async ({ page }, testInfo) => {
     const viewportWidth = testInfo.project.use.viewport?.width as number;
     if (viewportWidth >= 640) {
       test.skip();
@@ -998,25 +1061,22 @@ test.describe('Portfolio - Cross-device verification', () => {
 
     await openPortfolio(page);
 
-    const backdrop = page.locator('.backdrop-text');
     const portrait = page.locator('.portrait-img');
+    const heroLeft = page.locator('.hero-left');
 
-    await expect(backdrop).toBeVisible();
     await expect(portrait).toBeVisible();
+    await expect(heroLeft).toBeVisible();
 
-    const backdropBox = await backdrop.boundingBox();
     const portraitBox = await portrait.boundingBox();
+    const leftBox = await heroLeft.boundingBox();
 
-    expect(backdropBox).not.toBeNull();
     expect(portraitBox).not.toBeNull();
+    expect(leftBox).not.toBeNull();
 
-    if (backdropBox && portraitBox) {
-      const gap = portraitBox.y - (backdropBox.y + backdropBox.height);
-      console.log(`${testInfo.project.name}: Portrait top - PORTFOLIO bottom = ${gap}px`);
-      // Only assert if we get a valid number (not NaN)
-      if (!isNaN(gap)) {
-        expect(gap, 'Portrait should sit tightly against/overlapping PORTFOLIO bottom fade (gap <= 50px)').toBeLessThanOrEqual(50);
-      }
+    if (portraitBox && leftBox) {
+      const gap = leftBox.y - (portraitBox.y + portraitBox.height);
+      expect(gap, 'Portrait should sit directly above hero text (gap between 0 and 40px)').toBeGreaterThanOrEqual(-1);
+      expect(gap, 'Portrait should sit directly above hero text (gap <= 40px)').toBeLessThanOrEqual(40);
     }
   });
 
@@ -1056,25 +1116,29 @@ test.describe('Portfolio - Cross-device verification', () => {
     }
   });
 
-  // All 21 Production Stack pills render real visible SVG
-  test('all 21 Production Stack pills render real visible SVG (width >= 14, height >= 14)', async ({ page }, testInfo) => {
+  // All 23 Production Stack pills render uniform 20x20 local inline SVGs
+  test('all 23 Production Stack pills render uniform visible 20x20 icons', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPortfolio(page);
 
     const stackTags = page.locator('.stack-item-tag');
     const count = await stackTags.count();
-    expect(count).toBe(21);
+    expect(count).toBe(23);
 
     for (let i = 0; i < count; i += 1) {
       const tag = stackTags.nth(i);
-      const brandIcon = tag.locator('.brand-icon svg');
+      const brandIcon = tag.locator('.brand-icon svg.tech-icon');
       await expect(brandIcon).toBeVisible();
+      await expect(brandIcon).toHaveClass(/tech-icon/);
+      await expect(brandIcon).toHaveClass(/w-5/);
+      await expect(brandIcon).toHaveClass(/h-5/);
+      await expect(brandIcon).toHaveClass(/shrink-0/);
 
       const svgBox = await brandIcon.boundingBox();
-      expect(svgBox, `Stack item ${i + 1} SVG should have width >= 14`).not.toBeNull();
+      expect(svgBox, `Stack item ${i + 1} SVG should have a bounding box`).not.toBeNull();
       if (svgBox) {
-        expect(svgBox.width, `Stack item ${i + 1} SVG width`).toBeGreaterThanOrEqual(14);
-        expect(svgBox.height, `Stack item ${i + 1} SVG height`).toBeGreaterThanOrEqual(14);
+        expect(svgBox.width, `Stack item ${i + 1} SVG width`).toBe(20);
+        expect(svgBox.height, `Stack item ${i + 1} SVG height`).toBe(20);
       }
     }
 
@@ -1163,48 +1227,61 @@ test.describe('Portfolio - Cross-device verification', () => {
   });
 
   // Mandatory Anti-Lie Playwright Verification - Step 5
-  test('Hero PORTFOLIO backdrop does not overlap LOKNATH, PATEL., or metrics at 1440x900', async ({ page }) => {
+  test('Hero wordmark is removed and name, role, CTAs sit cleanly above the fold at 1440x900', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPortfolio(page);
 
     // Wait for animations to settle
     await page.waitForTimeout(2000);
 
-    const backdropBox = await getRect(page, '.backdrop-text');
+    await expect(page.locator('.backdrop-text')).toHaveCount(0);
+    await expect(page.locator('.hero-backdrop')).toHaveCount(0);
+
     const loknathBox = await getRect(page, '.hero-name-line--first');
     const patelBox = await getRect(page, '.hero-name-line--last');
-    const metricsBox = await getRect(page, '.hero-metrics');
+    const roleBox = await getRect(page, '.hero-role');
+    const actionsBox = await getRect(page, '.hero-actions');
+    const rightBox = await getRect(page, '.hero-right');
+    const portraitBox = await getRect(page, '.hero-portrait');
 
     console.log('=== Hero Geometry Verification (1440x900) ===');
-    console.log('PORTFOLIO backdrop:', backdropBox);
     console.log('LOKNATH:', loknathBox);
     console.log('PATEL.:', patelBox);
-    console.log('Metrics card:', metricsBox);
+    console.log('Role:', roleBox);
+    console.log('Actions:', actionsBox);
+    console.log('Portrait column:', rightBox);
+    console.log('Portrait frame:', portraitBox);
 
-    // 1. LOKNATH sits below PORTFOLIO baseline (vertical separation)
-    const loknathBelowBackdrop = loknathBox.top >= backdropBox.bottom - 12;
-    expect(loknathBelowBackdrop, 'LOKNATH must sit below PORTFOLIO baseline (top >= backdrop.bottom - 12)').toBeTruthy();
-
-    // 2. PATEL. sits below PORTFOLIO baseline (vertical separation)
-    const patelBelowBackdrop = patelBox.top >= backdropBox.bottom - 12;
-    expect(patelBelowBackdrop, 'PATEL. must sit below PORTFOLIO baseline (top >= backdrop.bottom - 12)').toBeTruthy();
-
-    // 3. Metrics card sits below PORTFOLIO baseline
-    const metricsBelowBackdrop = metricsBox.top >= backdropBox.bottom - 12;
-    expect(metricsBelowBackdrop, 'Metrics card must sit below PORTFOLIO baseline (top >= backdrop.bottom - 12)').toBeTruthy();
-
-    // 4. LOKNATH and PATEL. share exact same left edge (within 2px)
+    // 1. LOKNATH and PATEL. share exact same left edge (within 2px)
     const leftEdgeAlignment = Math.abs(loknathBox.left - patelBox.left) <= 2;
     expect(leftEdgeAlignment, 'LOKNATH and PATEL. must share exact same left X edge (within 2px)').toBeTruthy();
 
-    // 5. Zero horizontal overlap between PORTFOLIO and name/metrics
-    const noHorizontalOverlapWithName = !(loknathBox.right > backdropBox.left && loknathBox.left < backdropBox.right && loknathBox.bottom > backdropBox.top && loknathBox.top < backdropBox.bottom);
-    const noHorizontalOverlapWithPatel = !(patelBox.right > backdropBox.left && patelBox.left < backdropBox.right && patelBox.bottom > backdropBox.top && patelBox.top < backdropBox.bottom);
-    const noHorizontalOverlapWithMetrics = !(metricsBox.right > backdropBox.left && metricsBox.left < backdropBox.right && metricsBox.bottom > backdropBox.top && metricsBox.top < backdropBox.bottom);
+    // 2. Name, role, and CTAs are all fully above the fold
+    for (const [name, box] of [
+      ['LOKNATH', loknathBox],
+      ['PATEL.', patelBox],
+      ['role', roleBox],
+      ['actions', actionsBox],
+    ] as const) {
+      expect(box.top, `${name} top above fold`).toBeGreaterThanOrEqual(64);
+      expect(box.bottom, `${name} bottom above fold`).toBeLessThanOrEqual(900);
+    }
 
-    expect(noHorizontalOverlapWithName || loknathBelowBackdrop, 'PORTFOLIO must not horizontally overlap with LOKNATH').toBeTruthy();
-    expect(noHorizontalOverlapWithPatel || patelBelowBackdrop, 'PORTFOLIO must not horizontally overlap with PATEL.').toBeTruthy();
-    expect(noHorizontalOverlapWithMetrics || metricsBelowBackdrop, 'PORTFOLIO must not horizontally overlap with metrics card').toBeTruthy();
+    // 3. Portrait column and portrait don't collide with the text column
+    const noOverlap = (a: { left: number; right: number; top: number; bottom: number }, b: { left: number; right: number; top: number; bottom: number }) =>
+      !(a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+    expect(noOverlap(patelBox, rightBox), 'Name must not overlap right portrait column').toBeTruthy();
+    expect(noOverlap(roleBox, rightBox), 'Role must not overlap right portrait column').toBeTruthy();
+    expect(noOverlap(actionsBox, rightBox), 'CTAs must not overlap right portrait column').toBeTruthy();
+    expect(noOverlap(portraitBox, loknathBox), 'Portrait must not overlap name').toBeTruthy();
+    expect(noOverlap(portraitBox, patelBox), 'Portrait must not overlap PATEL.').toBeTruthy();
+    expect(portraitBox.left, 'Portrait frame sits inside the right column').toBeGreaterThanOrEqual(rightBox.left - 1);
+    expect(portraitBox.right, 'Portrait frame sits inside the right column').toBeLessThanOrEqual(rightBox.right + 1);
+    await expect(page.locator('.hero-metrics')).toHaveCount(0);
+
+    // 4. No oversized wordmark text remains on the page
+    const heroText = await page.locator('.hero').innerText();
+    expect(heroText).not.toContain('PORTFOLIO');
   });
 
   test('Footer renders EXACTLY 4 social dock items at 1440x900', async ({ page }) => {
@@ -1234,7 +1311,6 @@ test.describe('Portfolio - Cross-device verification', () => {
       '.track-card.card-3d',
       '.stack-card.card-3d',
       '.principle-card.card-3d',
-      '.hero-metrics.card-3d',
     ];
 
     for (const selector of card3dElements) {
@@ -1247,7 +1323,7 @@ test.describe('Portfolio - Cross-device verification', () => {
 
       console.log(`card-3d (${selector}): borderBottomWidth=${borderBottomWidth}, backgroundImage=${backgroundImage}`);
 
-      // borderBottomWidth should be a thick slab edge (>= 5px; base .card-3d is 6px, hero-metrics overrides to 5px)
+      // borderBottomWidth should be a thick slab edge (>= 5px; base .card-3d is 6px)
       expect(
         parseFloat(borderBottomWidth),
         `${selector} should have borderBottomWidth >= 5px (got ${borderBottomWidth})`

@@ -12,17 +12,17 @@ export interface SiteMeta {
   hashnode: string;
   headerVaneUrl: string;
   headerVaneRepoUrl: string;
+  resumeVaneUrl: string;
   semgrepRepoUrl: string;
   auditUrl: string;
   traceDropUrl: string;
   traceDropRepoUrl: string;
   secureAuthRepoUrl: string;
-  nodePerfRepoUrl: string;
 }
 
 export const site: SiteMeta = {
   name: 'Loknath Patel',
-  title: 'Loknath Patel · Full-Stack & AppSec Engineer',
+  title: 'Loknath Patel | Full-Stack & Automation Engineer',
   description:
     'Shipping web tools. Breaking AI-generated code. Building production TypeScript & Node.js apps, custom Semgrep SAST rules, and privacy-first browser tools.',
   canonicalOrigin: 'https://loknath-portfolio.loklabs.workers.dev',
@@ -33,13 +33,13 @@ export const site: SiteMeta = {
   hashnode: 'https://loknath-codes.hashnode.dev',
   headerVaneUrl: 'https://headervane.loklabs.workers.dev',
   headerVaneRepoUrl: 'https://github.com/Loknath7082/headervane',
+  resumeVaneUrl: 'https://resumevane.loklabs.workers.dev',
   semgrepRepoUrl: 'https://github.com/Loknath7082/nextjs-prisma-security-rules',
   auditUrl:
     'https://dev.to/loknath7082/i-audited-my-ai-built-nextjs-prisma-app-like-an-attacker-4-security-flaws-scanners-missed-10j0',
   traceDropUrl: 'https://tracedrop.loklabs.workers.dev',
   traceDropRepoUrl: 'https://github.com/Loknath7082/tracedrop',
   secureAuthRepoUrl: 'https://github.com/Loknath7082/secure-auth-demo',
-  nodePerfRepoUrl: 'https://github.com/Loknath7082/nodejs-perf-mistakes',
 };
 
 export interface SocialLink {
@@ -56,12 +56,6 @@ export interface HeroContent {
   meta: string[];
   ctaLabel: string;
   copyEmailLabel: string;
-  metrics: HeroMetric[];
-}
-
-export interface HeroMetric {
-  value: string;
-  label: string;
 }
 
 export const hero: HeroContent = {
@@ -70,17 +64,11 @@ export const hero: HeroContent = {
   role: 'FULL-STACK & APPSEC ENGINEER',
   bioLines: [
     'Shipping web tools. Breaking AI-generated code.',
-    'Building production TypeScript & Node.js apps,',
-    'custom Semgrep SAST rules, and privacy-first browser tools.',
+    'Building production TypeScript & Node.js apps, custom Semgrep SAST rules, and privacy-first browser tools.',
   ],
-  meta: ['REMOTE WORLDWIDE', 'INDORE, INDIA'],
+  meta: ['WORLDWIDE · INDIA (REMOTE)'],
   ctaLabel: 'VIEW WORK',
   copyEmailLabel: 'COPY EMAIL',
-  metrics: [
-    { value: '1,123+', label: 'Automated Tests' },
-    { value: 'A+', label: 'Live CSP Score' },
-    { value: '7', label: 'Semgrep SAST Rules' },
-  ],
 };
 
 export interface ScorecardData {
@@ -136,12 +124,13 @@ export const projects: Project[] = [
       grade: 'A+',
       score: '100/100',
       csp: 'Strict',
-      tests: '864 Pass',
+      tests: '417 Pass',
       tools: '5 Free',
     },
+    badges: ['React 19', 'Hono', '417 Vitest'],
     summary:
-      'Web security header & CSP analyzer on Cloudflare Workers with 5 free tools and an A+ live self-scan.',
-    tags: ['TypeScript', '414 Vitest', '450 Playwright'],
+      'Web security header & CSP analyzer on Cloudflare Workers with SSRF defenses, 5 HTTP security header tools, and an A+ 100/100 live self-scan.',
+    tags: ['TypeScript', 'Cloudflare Workers', 'SSRF Defenses'],
     links: [
       {
         label: 'Live',
@@ -157,11 +146,30 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'resumevane',
+    title: 'ResumeVane',
+    subtitle: 'PRIVACY-FIRST ATS',
+    visual: 'badges',
+    index: 2,
+    badges: ['Astro 5', 'Cloudflare D1/KV', '615 Vitest', 'A+ 100/100'],
+    summary:
+      'Privacy-first ATS resume checker & AI tailor with sandboxed client-side PDF/DOCX parsing, Aho-Corasick scoring, SHA-256 Magic Pass auth, and KV rate limiting.',
+    tags: ['TypeScript', 'Cloudflare Workers', 'Client-Side Parsing'],
+    links: [
+      {
+        label: 'Live',
+        url: site.resumeVaneUrl,
+        modalLabel: 'VIEW LIVE',
+        primary: true,
+      },
+    ],
+  },
+  {
     id: 'semgrep-rules',
     title: 'Next.js + Prisma Semgrep Rules',
     subtitle: 'OPEN-SOURCE SAST',
     visual: 'cli',
-    index: 2,
+    index: 3,
     cli: {
       command: '$ semgrep --test rules/',
       result: 'CI 7/7 PASS',
@@ -172,7 +180,7 @@ export const projects: Project[] = [
       ],
     },
     summary:
-      'Open-source SAST ruleset catching cross-tenant IDOR, mass assignment, and unprotected Server Actions.',
+      'Open-source SAST ruleset catching cross-tenant IDOR, mass assignment, unprotected Server Actions, and auth bypass.',
     tags: ['SAST / AppSec', 'Semgrep', 'Next.js + Prisma'],
     links: [
       {
@@ -193,8 +201,8 @@ export const projects: Project[] = [
     title: 'TraceDrop PWA',
     subtitle: 'LIVE OFFLINE PWA',
     visual: 'badges',
-    index: 3,
-    badges: ['0 Server Requests', '259 Tests'],
+    index: 4,
+    badges: ['React 19', '259 Tests', 'Offline PWA'],
     summary:
       '100% browser-only offline PWA extracting & cleaning WhatsApp/Telegram links with Android Share Target.',
     tags: ['PWA', 'TypeScript', 'Vitest'],
@@ -217,7 +225,7 @@ export const projects: Project[] = [
     title: 'secure-auth-demo',
     subtitle: 'AUTH REFERENCE',
     visual: 'compact',
-    index: 4,
+    index: 5,
     summary:
       'Node.js & TypeScript session auth reference with HttpOnly cookies and CSRF protection.',
     tags: ['Node.js', 'TypeScript', 'Auth'],
@@ -225,24 +233,6 @@ export const projects: Project[] = [
       {
         label: 'Repo',
         url: site.secureAuthRepoUrl,
-        modalLabel: 'VIEW REPO',
-        primary: true,
-      },
-    ],
-  },
-  {
-    id: 'nodejs-perf',
-    title: 'nodejs-perf-mistakes',
-    subtitle: 'PERF BENCHMARKS',
-    visual: 'compact',
-    index: 5,
-    summary:
-      'Reproducible Node.js API performance bottlenecks and clean production fixes.',
-    tags: ['Node.js', 'Performance', 'API'],
-    links: [
-      {
-        label: 'Repo',
-        url: site.nodePerfRepoUrl,
         modalLabel: 'VIEW REPO',
         primary: true,
       },
@@ -294,21 +284,22 @@ export const stackGroups: StackGroup[] = [
       { name: 'Astro', icon: 'astro' },
       { name: 'Node.js', icon: 'nodejs' },
       { name: 'Python', icon: 'python' },
-      { name: 'Django', icon: 'django' },
+      { name: 'Hono', icon: 'hono' },
       { name: 'Tailwind CSS', icon: 'tailwind' },
       { name: 'Zod', icon: 'zod' },
+      { name: 'Sanity CMS', icon: 'sanity' },
     ],
   },
   {
     category: 'Data & Cloud',
     items: [
       { name: 'PostgreSQL', icon: 'postgresql' },
-      { name: 'MySQL', icon: 'mysql' },
       { name: 'Prisma ORM', icon: 'prisma' },
-      { name: 'Cloudflare Workers', icon: 'cloudflare' },
+      { name: 'Cloudflare Workers', icon: 'cloudflare-workers' },
+      { name: 'Cloudflare D1/KV', icon: 'cloudflare' },
+      { name: 'Upstash Redis', icon: 'upstash' },
       { name: 'Vercel', icon: 'vercel' },
       { name: 'Docker', icon: 'docker' },
-      { name: 'MongoDB', icon: 'mongodb' },
     ],
   },
   {
@@ -319,6 +310,7 @@ export const stackGroups: StackGroup[] = [
       { name: 'Semgrep', icon: 'semgrep' },
       { name: 'Burp Suite', icon: 'burp' },
       { name: 'OWASP Top 10', icon: 'owasp' },
+      { name: 'GitHub Actions', icon: 'githubactions' },
     ],
   },
 ];

@@ -5,84 +5,66 @@ import { hero, site } from '../data/portfolio';
 ---
 
 <header class="hero hero-grid" aria-labelledby="hero-title">
-  <!-- Band 1: Visual - PORTFOLIO backdrop + Portrait cutout -->
-  <div class="hero-backdrop" aria-hidden="true">
-    <div class="backdrop-text">PORTFOLIO</div>
-  </div>
+  <!-- Left column: Name & Bio -->
+  <div class="hero-left">
+    <p class="hero-greeting">{hero.greeting}</p>
 
-  <div class="hero-portrait" aria-hidden="true">
-    <Image
-      src={profileCutout}
-      alt=""
-      width={600}
-      height={800}
-      format="webp"
-      loading="eager"
-      class="portrait-img"
-    />
-  </div>
-
-  <!-- Band 2: Content - Left text column + Right metrics card -->
-  <div class="hero-content-band">
-    <!-- Left column: Name & Bio -->
-    <div class="hero-left">
-      <p class="hero-greeting">{hero.greeting}</p>
-
-      <div class="hero-name-stack">
-        <h1 id="hero-title" class="hero-name-line hero-name-line--first">{hero.nameLines[0]}</h1>
-        <p class="hero-name-line hero-name-line--last">{hero.nameLines[1]}</p>
-      </div>
-
-      <p class="hero-role">{hero.role}</p>
-
-      <div class="hero-bio">
-        <p class="hero-bio-line text-secondary">{hero.bioLines.join(' ')}</p>
-      </div>
-
-      <div class="hero-actions">
-        <button type="button" class="hero-cta pill-btn pill-btn--primary liquid-btn" data-modal-trigger="modal-headervane">
-          <span class="ripple-bg" aria-hidden="true"></span>
-          <span class="pill-btn-label">{hero.ctaLabel}</span>
-          <span class="pill-btn-arrow" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </span>
-        </button>
-        <button
-          type="button"
-          data-copy-email={site.email}
-          class="hero-copy-email pill-btn pill-btn--secondary liquid-btn"
-        >
-          <span class="ripple-bg" aria-hidden="true"></span>
-          <span class="pill-btn-label" data-copy-label>{hero.copyEmailLabel}</span>
-          <span class="pill-btn-arrow" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </span>
-        </button>
-      </div>
-
-      <div class="hero-meta">
-        {hero.meta.map((item) => (
-          <span>{item}</span>
-        ))}
-        <button type="button" class="proof-pill" data-modal-trigger="header-proof">
-          A+ CSP · 0 KB Core JS
-        </button>
-      </div>
+    <div class="hero-name-stack">
+      <h1 id="hero-title" class="hero-name-line hero-name-line--first">{hero.nameLines[0]}</h1>
+      <p class="hero-name-line hero-name-line--last">{hero.nameLines[1]}</p>
     </div>
 
-    <!-- Right column: Metrics in card-3d -->
-    <div class="hero-right">
-      <div class="hero-metrics card-3d" role="list" aria-label="Key metrics">
-        {hero.metrics.map((metric, index) => (
-          <div class="metric" role="listitem">
-            <div class="metric-row">
-              <span class="metric-value">{metric.value}</span>
-              <span class="metric-divider" aria-hidden="true" data-visible={index < hero.metrics.length - 1}></span>
-              <span class="metric-label">{metric.label}</span>
-            </div>
-          </div>
-        ))}
-      </div>
+    <p class="hero-role">{hero.role}</p>
+
+    <div class="hero-bio">
+      {hero.bioLines.map((line) => (
+        <span class="hero-bio-line text-secondary">{line}</span>
+      ))}
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="hero-cta pill-btn pill-btn--primary liquid-btn" data-modal-trigger="modal-headervane">
+        <span class="ripple-bg" aria-hidden="true"></span>
+        <span class="pill-btn-label">{hero.ctaLabel}</span>
+        <span class="pill-btn-arrow" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </button>
+      <button
+        type="button"
+        data-copy-email={site.email}
+        class="hero-copy-email pill-btn pill-btn--secondary liquid-btn"
+      >
+        <span class="ripple-bg" aria-hidden="true"></span>
+        <span class="pill-btn-label" data-copy-label>{hero.copyEmailLabel}</span>
+        <span class="pill-btn-arrow" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </button>
+    </div>
+
+    <div class="hero-meta">
+      {hero.meta.map((item) => (
+        <span>{item}</span>
+      ))}
+      <button type="button" class="proof-pill" data-modal-trigger="header-proof">
+        A+ CSP · 0 KB Core JS
+      </button>
+    </div>
+  </div>
+
+  <!-- Right column: Framed portrait -->
+  <div class="hero-right">
+    <div class="hero-portrait" aria-hidden="true">
+      <Image
+        src={profileCutout}
+        alt=""
+        width={1080}
+        height={810}
+        format="webp"
+        loading="eager"
+        class="portrait-img"
+      />
     </div>
   </div>
 </header>
